@@ -25,6 +25,14 @@ from app.services.ai_service import extract_order_intent_with_groq
 
 
 def serialize_product(product: Product) -> dict:
+    avail = int(product.available_quantity)
+    if avail <= 0:
+        stock_status = "OUT_OF_STOCK"
+    elif avail <= 10:
+        stock_status = "LOW_STOCK"
+    else:
+        stock_status = "IN_STOCK"
+
     return {
         "id": product.id,
         "sku": product.sku,
@@ -35,7 +43,8 @@ def serialize_product(product: Product) -> dict:
         "unit_price": round(float(product.unit_price), 2),
         "stock_on_hand": int(product.stock_on_hand),
         "reserved_quantity": int(product.reserved_quantity),
-        "available_quantity": int(product.available_quantity),
+        "available_quantity": avail,
+        "stock_status": stock_status,
         "supplier_lead_days": int(product.supplier_lead_days),
         "active": bool(product.active),
     }

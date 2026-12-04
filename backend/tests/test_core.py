@@ -467,3 +467,64 @@ def test_groq_structured_output_and_fallback(monkeypatch):
     assert fb_mode == "MOCK_DEMO"
     assert fb_warning and "MOCK_DEMO" in fb_warning
     assert fb_intent.quantity == 5
+
+
+def test_ui_api_serialization_contracts(client):
+    # 1. /api/products includes stock_status matching Inventory.jsx thresholds
+    client.post(
+        "/api/products",
+        json={
+            "sku": "KVR-ZERO-S",
+            "name": "Out of Stock Test Kurta",
+            "category": "Kurtas",
+            "colour": "Green",
+            "size": "S",
+            "unit_price": 999.0,
+            "stock_on_hand": 0,
+            "reserved_quantity": 0,
+            "supplier_lead_days": 3,
+            "active": True,
+        },
+    )
+    prods = {p["sku"]: p for p in client.get("/api/products").json()}
+    assert prods["KVR-SHRT-BLU-M"]["stock_status"] == "IN_STOCK"   # 12 avail
+    assert prods["KVR-SARE-GLD-FS"]["stock_status"] == "LOW_STOCK" # 6 avail
+    assert prods["KVR-ZERO-S"]["stock_status"] == "OUT_OF_STOCK"   # 0 avail
+
+    # 2. /api/approvals includes risk banner fields for both sufficient and shortfall orders
+    suf_res = client.post(
+        "/api/agent/intake",
+        json={"customer_name": "Kavya", "message": "Need 5 blue shirts size M"},
+    ).json()
+    short_res = client.post(
+        "/api/agent/intake",
+        json={"customer_name": "Kavya", "message": "Need 20 blue shirts size M tomorrow"},
+    ).json()
+
+    approvals = {a["id"]: a["details"] for a in client.get("/api/approvals").json()}
+    suf_details = approvals[suf_res["approval_request"]["id"]]
+    assert suf_details["stock_status"] == "SUFFICIENT"
+    assert suf_details["is_duplicate"] is False
+    assert suf_details["duplicate_message"] is None
+    assert suf_details["delivery_feasible"] is True
+    assert suf_details["replenishment_draft"] is None
+
+    short_details = approvals[short_res["approval_request"]["id"]]
+    assert short_details["stock_status"] == "INSUFFICIENT"
+    assert short_details["is_duplicate"] is False
+    assert short_details["delivery_feasible"] is False
+    assert isinstance(short_details["replenishment_draft"], str) and short_details["replenishment_draft"]
+
+    # 3. /api/orders returns total_quantity and quotation_status ("SENT" after send-demo)
+    app_id = suf_res["approval_request"]["id"]
+    qtn_id = suf_res["quotation_preview"]["quotation_id"]
+    ord_id = suf_res["quotation_preview"]["order_id"]
+
+    assert client.post(f"/api/approvals/{app_id}/approve", json={}).status_code == 200
+    assert client.post(f"/api/quotations/{qtn_id}/send-demo").status_code == 200
+
+    orders = {o["id"]: o for o in client.get("/api/orders").json()}
+    ord_obj = orders[ord_id]
+    assert ord_obj["total_quantity"] == 5
+    assert ord_obj["status"] == "APPROVED"
+    assert ord_obj["quotation_status"] == "SENT"

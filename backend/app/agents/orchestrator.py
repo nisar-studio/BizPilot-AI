@@ -387,6 +387,14 @@ def run_intake_orchestrator(db: Session, request: AgentIntakeRequest) -> dict:
         if duplicate_warning["is_duplicate"]
         else ("APPROVE_QUOTATION_WITH_SHORTFALL" if stock_findings["shortfall"] > 0 else "APPROVE_QUOTATION")
     )
+    replenishment_obj = proposed_solutions.get("supplier_replenishment_draft")
+    if stock_findings["shortfall"] == 0:
+        approval_stock_status = "SUFFICIENT"
+    elif stock_findings["available_quantity"] <= 0:
+        approval_stock_status = "OUT_OF_STOCK"
+    else:
+        approval_stock_status = "INSUFFICIENT"
+
     approval_details = {
         "order_id": order.id,
         "order_number": order.order_number,
@@ -398,6 +406,8 @@ def run_intake_orchestrator(db: Session, request: AgentIntakeRequest) -> dict:
         "product_id": product.id,
         "sku": product.sku,
         "product_name": product.name,
+        "colour": product.colour,
+        "size": product.size,
         "quantity": intent.quantity,
         "unit_price": pricing["unit_price"],
         "subtotal": pricing["subtotal"],
@@ -406,9 +416,14 @@ def run_intake_orchestrator(db: Session, request: AgentIntakeRequest) -> dict:
         "total": pricing["total"],
         "available_quantity": stock_findings["available_quantity"],
         "shortfall": stock_findings["shortfall"],
+        "stock_status": approval_stock_status,
         "estimated_delivery_date": delivery_estimate["estimated_delivery_date"],
+        "delivery_feasible": delivery_estimate.get("meets_requested_date") is not False,
         "duplicate_warning": duplicate_warning,
-        "proposed_replenishment": proposed_solutions.get("supplier_replenishment_draft"),
+        "is_duplicate": bool(duplicate_warning.get("is_duplicate")),
+        "duplicate_message": duplicate_warning.get("warning"),
+        "proposed_replenishment": replenishment_obj,
+        "replenishment_draft": replenishment_obj.get("note") if isinstance(replenishment_obj, dict) else replenishment_obj,
         "source_message": request.message,
     }
     approval = create_approval_request(
