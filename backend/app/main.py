@@ -14,8 +14,8 @@ from app.config import (
     get_business_gstin,
     get_business_name,
     get_cors_origins,
-    get_gemini_api_key,
-    get_gemini_model,
+    get_groq_api_key,
+    get_groq_model,
 )
 from app.database import Base, engine, get_db, utcnow
 from app.models.models import (
@@ -178,12 +178,12 @@ def _serialize_approval(approval: Approval) -> dict:
 
 @app.get("/api/health")
 def health_check():
-    api_key = get_gemini_api_key()
+    api_key = get_groq_api_key()
     return {
         "status": "ok",
         "business_name": get_business_name(),
-        "ai_mode": "LIVE_GEMINI" if api_key else "MOCK_DEMO",
-        "gemini_model": get_gemini_model(),
+        "ai_mode": "GROQ_LIVE" if api_key else "MOCK_DEMO",
+        "ai_model": get_groq_model(),
         "database": "connected",
     }
 

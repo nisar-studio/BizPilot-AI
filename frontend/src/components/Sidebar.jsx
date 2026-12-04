@@ -29,7 +29,7 @@ export default function Sidebar({
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const isGeminiLive = aiMode === "GEMINI_LIVE";
+  const isGroqLive = aiMode === "GROQ_LIVE";
   const approvalsCount = Number(pendingApprovalsCount) || 0;
 
   const handleSelect = (key) => {
@@ -114,10 +114,10 @@ export default function Sidebar({
         </div>
 
         <div className="mt-2.5">
-          {isGeminiLive ? (
+          {isGroqLive ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-inset ring-emerald-200">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Gemini 4 Neon Live
+              Groq Live (GPT-OSS 120B)
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-200">

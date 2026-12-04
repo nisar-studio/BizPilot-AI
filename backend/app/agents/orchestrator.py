@@ -254,6 +254,59 @@ def run_intake_orchestrator(db: Session, request: AgentIntakeRequest) -> dict:
         }
 
     top_match = matched_products[0]
+    if intent.size and top_match["size"].strip().lower() != intent.size.strip().lower():
+        size_alternatives = [p for p in matched_products if p["available_quantity"] > 0][:4]
+        if not size_alternatives:
+            size_alternatives = find_alternative_products(
+                db,
+                category=intent.product_category,
+                size=None,
+                colour=intent.colour,
+                required_quantity=intent.quantity,
+            )
+        msg = (
+            f"Requested size '{intent.size}' is unavailable for "
+            f"{intent.colour or ''} {intent.product_name or intent.product_category}. "
+            f"Suggested available sizes/alternatives instead."
+        )
+        db.add(ActivityLog(action="AGENT_SIZE_UNAVAILABLE", description=msg))
+        db.commit()
+        return {
+            "understood_intent": (
+                f"{resolved_customer_name} requested {intent.quantity} x "
+                f"{intent.colour or ''} {intent.product_name or intent.product_category} "
+                f"(size {intent.size})."
+            ),
+            "extracted_order": intent.model_dump(),
+            "customer_context": customer_context,
+            "stock_findings": {
+                "found": False,
+                "status": "SIZE_UNAVAILABLE",
+                "requested_size": intent.size,
+                "requested_quantity": intent.quantity,
+                "available_quantity": 0,
+                "shortfall": intent.quantity,
+            },
+            "duplicate_warning": {"is_duplicate": False, "matching_orders": [], "warning": None},
+            "alternatives": size_alternatives,
+            "proposed_solutions": {
+                "fulfilment_mode": "ALTERNATIVE_SIZE_SUGGESTED",
+                "can_fulfil_immediately": False,
+                "alternative_options": size_alternatives,
+                "summary": msg,
+            },
+            "delivery_estimate": None,
+            "quotation_preview": None,
+            "approval_request": None,
+            "required_owner_action": "CONFIRM_ALTERNATIVE_SIZE_WITH_CUSTOMER",
+            "explanation": msg,
+            "clarifying_question": (
+                f"Size {intent.size} is currently unavailable. Would you like one of the "
+                f"in-stock sizes or alternatives?"
+            ),
+            "ai_mode": ai_mode,
+            "ai_warning": ai_warning,
+        }
     product = db.query(Product).filter(Product.id == top_match["id"]).first()
 
     # 3. Check inventory deterministically

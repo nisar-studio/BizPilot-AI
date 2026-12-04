@@ -71,7 +71,7 @@ export function StatusBadge({ status }) {
 
 export function AiModeBadge({ mode, warning }) {
   const normalized = String(mode || "").trim().toUpperCase();
-  const isLive = normalized === "GEMINI_LIVE";
+  const isLive = normalized === "GROQ_LIVE";
   const isMock = normalized === "MOCK_DEMO";
 
   let badgeClasses = "bg-slate-100 text-slate-700 border-slate-200";
@@ -79,7 +79,7 @@ export function AiModeBadge({ mode, warning }) {
 
   if (isLive) {
     badgeClasses = "bg-emerald-50 text-emerald-700 border-emerald-200";
-    label = "Gemini 4 Neon Live";
+    label = "Groq Live (GPT-OSS 120B)";
   } else if (isMock) {
     badgeClasses = "bg-amber-50 text-amber-800 border-amber-200";
     label = "Demo Mode (Mock AI)";

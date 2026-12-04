@@ -43,7 +43,7 @@ def test_db(tmp_path):
 
 @pytest.fixture()
 def client(test_db, monkeypatch):
-    monkeypatch.setenv("GEMINI_API_KEY", "")
+    monkeypatch.setenv("GROQ_API_KEY", "")
     SessionCls, _ = test_db
     db = SessionCls()
     # Seed baseline products for testing
@@ -112,6 +112,7 @@ def test_health_and_products_crud(client):
     body = res.json()
     assert body["status"] == "ok"
     assert body["ai_mode"] == "MOCK_DEMO"
+    assert body["ai_model"] == "openai/gpt-oss-120b"
     assert body["business_name"] == "Kaveri Vastra Retail"
 
     # List products
@@ -375,52 +376,94 @@ def test_full_order_lifecycle_approve_send_confirm_dispatch_and_reject(client, t
 
 
 def test_seed_idempotency(test_db):
-    SessionCls, engine = test_db
-    mock_seed_mod = types.ModuleType("app.data.seed_data")
-    mock_seed_mod.SEED_PRODUCTS = [
-        {
-            "sku": "SEED-SKU-1",
-            "name": "Seed Cotton Shirt",
-            "category": "Shirts",
-            "colour": "Blue",
-            "size": "M",
-            "unit_price": 999.0,
-            "stock_on_hand": 20,
-            "reserved_quantity": 0,
-            "supplier_lead_days": 3,
-            "active": True,
-        }
-    ]
-    mock_seed_mod.SEED_CUSTOMERS = [
-        {"name": "Seed Customer", "phone": "+91 90000 00001", "preferred_language": "en"}
-    ]
-    mock_seed_mod.SEED_RECENT_ORDERS = [
-        {
-            "customer_name": "Seed Customer",
-            "sku": "SEED-SKU-1",
-            "quantity": 5,
-            "status": "CONFIRMED",
-            "source_message": "5 blue shirts",
-            "hours_ago": 2,
-            "delivery_offset_days": 2,
-        }
-    ]
+    SessionCls, _ = test_db
+    from app.data.seed_data import SEED_CUSTOMERS, SEED_PRODUCTS, SEED_RECENT_ORDERS
+    import seed as seed_module
 
-    sys.modules["app.data.seed_data"] = mock_seed_mod
+    db = SessionCls()
     try:
-        import seed as seed_module
-
-        db = SessionCls()
         first = seed_module.seed_database(db)
-        assert first["products_created"] == 1
-        assert first["customers_created"] == 1
-        assert first["orders_created"] == 1
+        assert first["products_created"] == len(SEED_PRODUCTS)
+        assert first["customers_created"] == len(SEED_CUSTOMERS)
+        assert first["orders_created"] == len(SEED_RECENT_ORDERS)
 
         second = seed_module.seed_database(db)
         assert second["products_created"] == 0
         assert second["customers_created"] == 0
         assert second["orders_created"] == 0
-        db.close()
     finally:
-        sys.modules.pop("app.data.seed_data", None)
-        sys.modules.pop("seed", None)
+        db.close()
+
+
+def test_groq_structured_output_and_fallback(monkeypatch):
+    import json
+    import httpx
+    from app.services.ai_service import (
+        GROQ_CHAT_COMPLETIONS_URL,
+        extract_order_intent_with_groq,
+    )
+
+    monkeypatch.setenv("GROQ_API_KEY", "test-groq-key")
+    monkeypatch.setenv("GROQ_MODEL", "openai/gpt-oss-120b")
+
+    captured = {}
+
+    class FakeResp:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                {
+                                    "customer_name": "Ananya Sharma",
+                                    "product_name": "Cotton Shirt",
+                                    "product_category": "Shirts",
+                                    "colour": "Blue",
+                                    "size": "M",
+                                    "quantity": 10,
+                                    "requested_delivery_date": None,
+                                    "language": "en",
+                                    "special_instructions": None,
+                                    "missing_fields": [],
+                                    "clarifying_question": None,
+                                }
+                            )
+                        }
+                    }
+                ]
+            }
+
+    def fake_post(url, headers=None, json=None, timeout=None):
+        captured["url"] = url
+        captured["headers"] = headers
+        captured["json"] = json
+        return FakeResp()
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+    intent, mode, warning = extract_order_intent_with_groq("I need 10 blue cotton shirts M")
+    assert mode == "GROQ_LIVE"
+    assert warning is None
+    assert intent.quantity == 10
+    assert intent.colour == "Blue"
+    assert captured["url"] == GROQ_CHAT_COMPLETIONS_URL
+    assert captured["json"]["model"] == "openai/gpt-oss-120b"
+    assert captured["json"]["temperature"] == 0.1
+    rf = captured["json"]["response_format"]
+    assert rf["type"] == "json_schema"
+    assert rf["json_schema"]["strict"] is True
+    assert rf["json_schema"]["schema"]["additionalProperties"] is False
+    assert len(rf["json_schema"]["schema"]["required"]) == 11
+
+    # On Groq HTTP failure, cleanly falls back to MOCK_DEMO with warning
+    def failing_post(*args, **kwargs):
+        raise httpx.ConnectError("Groq unreachable")
+
+    monkeypatch.setattr(httpx, "post", failing_post)
+    fb_intent, fb_mode, fb_warning = extract_order_intent_with_groq("Need 5 blue shirts size M")
+    assert fb_mode == "MOCK_DEMO"
+    assert fb_warning and "MOCK_DEMO" in fb_warning
+    assert fb_intent.quantity == 5

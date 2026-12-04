@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Package,
   Plus,
@@ -60,7 +60,10 @@ export default function Inventory({
   onAddProduct = async () => {},
   onUpdateProduct = async () => {},
 }) {
-  const safeProducts = Array.isArray(products) ? products : [];
+  const safeProducts = useMemo(
+    () => (Array.isArray(products) ? products : []),
+    [products]
+  );
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("ALL");
@@ -72,6 +75,13 @@ export default function Inventory({
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
 
+  const closeModal = useCallback(() => {
+    if (submitting) return;
+    setModalMode(null);
+    setEditingProduct(null);
+    setFormError("");
+  }, [submitting]);
+
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape" && modalMode && !submitting) {
@@ -80,7 +90,7 @@ export default function Inventory({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [modalMode, submitting]);
+  }, [modalMode, submitting, closeModal]);
 
   const categories = useMemo(() => {
     const unique = new Set();
@@ -149,12 +159,6 @@ export default function Inventory({
     setFormError("");
   };
 
-  const closeModal = () => {
-    if (submitting) return;
-    setModalMode(null);
-    setEditingProduct(null);
-    setFormError("");
-  };
 
   const handleFieldChange = (field, value) => {
     setFormState((prev) => {

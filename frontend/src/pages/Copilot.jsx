@@ -59,7 +59,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
   const [result, setResult] = useState(null);
 
   const activeAiMode = result?.ai_mode || initialAiMode || 'MOCK_DEMO';
-  const isLiveGemini = activeAiMode === 'LIVE_GEMINI';
+  const isGroqLive = activeAiMode === 'GROQ_LIVE';
 
   const handleQuickFill = (preset) => {
     setCustomerName(preset.customerName);
@@ -117,17 +117,17 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
 
         <div
           className={`inline-flex items-center gap-2 self-start rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
-            isLiveGemini
+            isGroqLive
               ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
               : 'border-amber-200 bg-amber-50 text-amber-800'
           }`}
         >
           <span
             className={`h-2 w-2 rounded-full ${
-              isLiveGemini ? 'bg-emerald-500' : 'bg-amber-500'
+              isGroqLive ? 'bg-emerald-500' : 'bg-amber-500'
             }`}
           />
-          AI Mode: {activeAiMode === 'LIVE_GEMINI' ? 'LIVE GEMINI' : 'MOCK DEMO PARSER'}
+          {isGroqLive ? 'Groq Live (GPT-OSS 120B)' : 'Demo Mode (Mock AI)'}
         </div>
       </div>
 
