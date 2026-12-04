@@ -277,7 +277,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#F8FAFC] text-slate-900 transition-colors duration-200 dark:bg-[#090E1A] dark:text-slate-100">
+    <div className="flex min-h-screen bg-[#FAFAFA] text-neutral-950 transition-colors duration-200 dark:bg-[#050505] dark:text-neutral-100">
       <Sidebar
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
@@ -291,7 +291,7 @@ export default function App() {
       <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
         <div className="mx-auto max-w-7xl space-y-5">
           {errorBanner && (
-            <div className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200">
+            <div className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-500/25 dark:bg-rose-500/12 dark:text-rose-300">
               <span>{errorBanner}</span>
               <button
                 type="button"
