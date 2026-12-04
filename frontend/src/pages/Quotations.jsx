@@ -494,11 +494,11 @@ export default function Quotations({
           aria-labelledby="whatsapp-preview-title"
         >
           <div
-            className="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px]"
+            className="animate-backdrop-fade fixed inset-0 bg-slate-900/50 backdrop-blur-[1px]"
             onClick={() => setWhatsappQuotation(null)}
           />
 
-          <div className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+          <div className="animate-modal-pop relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
             {/* WhatsApp Header */}
             <div className="flex items-center justify-between gap-3 bg-[#075E54] px-4 py-3.5 text-white">
               <div className="flex items-center gap-3 min-w-0">
@@ -613,7 +613,7 @@ export default function Quotations({
                   type="button"
                   disabled={isModalDownloading}
                   onClick={() => handleDownloadPdf(whatsappQuotation)}
-                  className="mt-3 flex w-full items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs transition hover:border-emerald-300 hover:bg-emerald-50/70 disabled:opacity-60"
+                  className="mt-3 flex w-full items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-300 hover:bg-emerald-50/70 hover:shadow-xs disabled:opacity-60"
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <Paperclip className="h-3.5 w-3.5 shrink-0 text-[#075E54]" />

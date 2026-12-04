@@ -367,7 +367,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                     key={scenario.label}
                     type="button"
                     onClick={() => handleQuickFill(scenario)}
-                    className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                    className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 transition-all duration-150 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 active:scale-95"
                   >
                     {scenario.label}
                   </button>
@@ -430,12 +430,12 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                         ? 'Speak order to run AI Copilot hands-free'
                         : 'Voice input is not supported in this browser'
                     }
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all duration-150 ${
                       !speechSupported || (submitting && !isListening)
                         ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
                         : isListening
-                        ? 'border-rose-200 bg-rose-50 text-rose-700'
-                        : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700'
+                        ? 'border-rose-200 bg-rose-50 text-rose-700 active:scale-95'
+                        : 'border-slate-200 bg-white text-slate-600 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 active:scale-95'
                     }`}
                   >
                     {isListening ? (
@@ -512,11 +512,40 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
           )}
 
           {submitting && (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-16 text-center">
-              <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-              <p className="mt-3 text-sm font-medium text-slate-700">
-                Running BizPilot orchestrator & deterministic inventory tools...
-              </p>
+            <div className="animate-fade-up rounded-xl border border-blue-200/80 bg-white p-6 shadow-xs">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
+                  <h3 className="text-sm font-semibold text-slate-900">
+                    Bounded Orchestrator Running...
+                  </h3>
+                </div>
+                <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-medium text-blue-700">
+                  Deterministic Tools Active
+                </span>
+              </div>
+
+              <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                <div className="h-full w-full animate-shimmer-bar rounded-full" />
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                {[
+                  'Groq JSON Extraction',
+                  'Live Stock Check',
+                  'Duplicate & GST Guard',
+                  'Approval Queue',
+                ].map((stepLabel, stepIdx) => (
+                  <span
+                    key={stepLabel}
+                    style={{ animationDelay: `${stepIdx * 160}ms` }}
+                    className="inline-flex animate-pulse items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
+                    {stepLabel}
+                  </span>
+                ))}
+              </div>
             </div>
           )}
 
@@ -537,7 +566,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                 </div>
 
                 <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  {traceSteps.map((trace) => {
+                  {traceSteps.map((trace, idx) => {
                     const toneMap = {
                       ok: {
                         card: 'border-emerald-200/80 bg-emerald-50/40',
@@ -576,7 +605,8 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                     return (
                       <div
                         key={trace.step}
-                        className={`rounded-lg border px-3 py-2.5 text-xs ${tone.card}`}
+                        style={{ animationDelay: `${idx * 90}ms` }}
+                        className={`animate-fade-up rounded-lg border px-3 py-2.5 text-xs ${tone.card}`}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
