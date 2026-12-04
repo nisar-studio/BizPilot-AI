@@ -1,13 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
   Bot,
   CalendarClock,
   CheckCircle2,
+  Clock,
   FileSpreadsheet,
   HelpCircle,
   Loader2,
+  Mic,
+  MicOff,
   PackageCheck,
   RefreshCcw,
   Send,
@@ -23,32 +26,33 @@ const formatINR = (amount) =>
     maximumFractionDigits: 2,
   }).format(Number(amount || 0));
 
-const DEMO_PROMPTS = [
+const DEMO_SCENARIOS = [
   {
-    label: 'English Bulk Order',
-    customerName: 'Ananya Sharma',
-    customerPhone: '+91 98450 11223',
+    label: 'Shortage · 20 Blue M',
+    customerName: 'Ramesh Shetty',
     message: 'I need 20 blue shirts, size M, by Friday.',
   },
   {
-    label: 'Kannada (ಕನ್ನಡ)',
-    customerName: 'Raghavendra Rao',
-    customerPhone: '+91 99001 44556',
-    message: 'ನನಗೆ 10 ನೀಲಿ ಶರ್ಟ್ M ಸೈಜ್ ಶುಕ್ರವಾರದೊಳಗೆ ಬೇಕು.',
+    label: 'Kanglish · 10 Neeli M',
+    customerName: 'Ramesh Shetty',
+    message: 'Anna 10 neeli shirt size M nale beku',
   },
   {
-    label: 'Hindi (हिन्दी)',
+    label: 'Duplicate Check',
     customerName: 'Priya Nair',
-    customerPhone: '+91 97400 77889',
-    message: 'मुझे 15 लाल कुर्ता L साइज शुक्रवार तक चाहिए।',
+    message: 'Need 2 blue shirts size M',
   },
   {
-    label: 'Missing Qty Test',
-    customerName: 'Karthik Gowda',
-    customerPhone: '',
-    message: 'Do you have silk sarees for a wedding?',
+    label: 'Missing Qty',
+    customerName: 'Ramesh Shetty',
+    message: 'Looking for white formal shirts in size L',
   },
 ];
+
+function getSpeechRecognitionConstructor() {
+  if (typeof window === 'undefined') return null;
+  return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+}
 
 export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initialAiMode }) {
   const [customerName, setCustomerName] = useState('');
@@ -58,14 +62,91 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
   const [error, setError] = useState(null);
   const [result, setResult] = useState(null);
 
+  const [isListening, setIsListening] = useState(false);
+  const [voiceError, setVoiceError] = useState(null);
+  const recognitionRef = useRef(null);
+  const speechSupported = Boolean(getSpeechRecognitionConstructor());
+
+  useEffect(() => {
+    return () => {
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {
+          // Ignore cleanup errors if speech recognition is already stopped
+        }
+        recognitionRef.current = null;
+      }
+    };
+  }, []);
+
   const activeAiMode = result?.ai_mode || initialAiMode || 'MOCK_DEMO';
   const isGroqLive = activeAiMode === 'GROQ_LIVE';
 
-  const handleQuickFill = (preset) => {
-    setCustomerName(preset.customerName);
-    setCustomerPhone(preset.customerPhone);
-    setMessage(preset.message);
+  const handleQuickFill = (scenario) => {
+    setCustomerName(scenario.customerName);
+    setMessage(scenario.message);
     setError(null);
+    setVoiceError(null);
+  };
+
+  const handleToggleVoice = () => {
+    setVoiceError(null);
+    const SpeechRecognitionCtor = getSpeechRecognitionConstructor();
+    if (!SpeechRecognitionCtor) return;
+
+    if (isListening && recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {
+        // Ignore stop errors
+      }
+      setIsListening(false);
+      return;
+    }
+
+    try {
+      const recognition = new SpeechRecognitionCtor();
+      recognition.lang = 'en-IN';
+      recognition.interimResults = false;
+      recognition.continuous = false;
+
+      recognition.onresult = (event) => {
+        const transcript = Array.from(event.results || [])
+          .map((res) => res?.[0]?.transcript || '')
+          .join(' ')
+          .trim();
+
+        if (transcript) {
+          setMessage((prev) => {
+            const trimmedPrev = prev.trim();
+            return trimmedPrev ? `${trimmedPrev} ${transcript}` : transcript;
+          });
+          setError(null);
+        }
+      };
+
+      recognition.onerror = (event) => {
+        setIsListening(false);
+        recognitionRef.current = null;
+        if (event?.error && event.error !== 'aborted') {
+          setVoiceError(`Voice input could not capture audio (${event.error}).`);
+        }
+      };
+
+      recognition.onend = () => {
+        setIsListening(false);
+        recognitionRef.current = null;
+      };
+
+      recognitionRef.current = recognition;
+      recognition.start();
+      setIsListening(true);
+    } catch {
+      setIsListening(false);
+      recognitionRef.current = null;
+      setVoiceError('Unable to start browser speech recognition.');
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -73,6 +154,14 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
     if (!message.trim()) {
       setError('Please enter a customer order message.');
       return;
+    }
+    if (isListening && recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {
+        // Ignore stop errors before submission
+      }
+      setIsListening(false);
     }
     setSubmitting(true);
     setError(null);
@@ -101,6 +190,86 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
   const quotation = result?.quotation_preview;
   const proposed = result?.proposed_solutions;
   const alternatives = result?.alternatives || [];
+
+  const parsedSummaryParts = [
+    extracted?.quantity ? `${extracted.quantity}×` : null,
+    extracted?.colour || null,
+    extracted?.product_name || extracted?.product_category || null,
+    extracted?.size ? `Size ${extracted.size}` : null,
+  ].filter(Boolean);
+
+  const traceSteps = result
+    ? [
+        {
+          step: '01',
+          title: 'Intent Extraction',
+          status:
+            extracted?.missing_fields?.length > 0 ? 'warn' : 'ok',
+          badge: isGroqLive
+            ? 'Groq GPT-OSS 120B · Strict JSON'
+            : 'Demo Mode · Mock Parser',
+          detail:
+            parsedSummaryParts.length > 0
+              ? parsedSummaryParts.join(' · ')
+              : 'Product / quantity incomplete',
+        },
+        {
+          step: '02',
+          title: 'Catalog & Stock Check',
+          status:
+            stock && stock.found !== false
+              ? stock.shortfall > 0
+                ? 'warn'
+                : 'ok'
+              : stock?.status === 'SIZE_UNAVAILABLE' ||
+                stock?.status === 'PRODUCT_NOT_FOUND'
+              ? 'warn'
+              : 'muted',
+          badge:
+            stock && stock.found !== false
+              ? stock.sku
+              : stock?.status
+              ? stock.status.replace(/_/g, ' ')
+              : 'Awaiting Input',
+          detail:
+            stock && stock.found !== false
+              ? `${stock.available_quantity} avail vs. ${stock.requested_quantity} req`
+              : stock?.status === 'SIZE_UNAVAILABLE' ||
+                stock?.status === 'PRODUCT_NOT_FOUND'
+              ? `${alternatives.length} catalog alternatives suggested`
+              : 'Clarification needed before stock check',
+        },
+        {
+          step: '03',
+          title: 'Risk & Delivery Guard',
+          status:
+            duplicate?.is_duplicate
+              ? 'danger'
+              : delivery?.meets_requested_date === false
+              ? 'warn'
+              : delivery
+              ? 'ok'
+              : 'muted',
+          badge: duplicate?.is_duplicate ? 'Duplicate Flagged' : 'Clear',
+          detail: delivery
+            ? `${delivery.estimated_delivery_date} · Estimate Only · Not Guaranteed`
+            : 'Delivery check awaiting product/qty',
+        },
+        {
+          step: '04',
+          title: 'Deterministic Pricing & Human Gate',
+          status: quotation ? 'info' : 'muted',
+          badge: quotation
+            ? result.approval_request
+              ? `Queued in Approval Centre (#${result.approval_request.id})`
+              : 'Draft Ready'
+            : 'Awaiting Clarification',
+          detail: quotation
+            ? `${formatINR(quotation.total)} incl. GST · Zero stock deducted`
+            : 'No draft quotation or stock lock created',
+        },
+      ]
+    : [];
 
   return (
     <div className="space-y-6">
@@ -156,20 +325,20 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
               </div>
             </div>
 
-            {/* Quick-fill demo presets */}
+            {/* 1-Click Scenario Chips */}
             <div className="mt-4">
               <p className="mb-2 text-xs font-medium uppercase tracking-wider text-slate-500">
-                Quick-Fill Demo Scenarios
+                Quick Demo Scenarios
               </p>
               <div className="flex flex-wrap gap-2">
-                {DEMO_PROMPTS.map((preset) => (
+                {DEMO_SCENARIOS.map((scenario) => (
                   <button
-                    key={preset.label}
+                    key={scenario.label}
                     type="button"
-                    onClick={() => handleQuickFill(preset)}
-                    className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                    onClick={() => handleQuickFill(scenario)}
+                    className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
                   >
-                    {preset.label}
+                    {scenario.label}
                   </button>
                 ))}
               </div>
@@ -189,7 +358,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                     type="text"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="e.g., Ananya Sharma"
+                    placeholder="e.g., Ramesh Shetty"
                     className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                   />
                 </div>
@@ -212,20 +381,61 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
               </div>
 
               <div>
-                <label
-                  htmlFor="copilot-message"
-                  className="block text-xs font-medium text-slate-700"
-                >
-                  Customer Message (English / ಕನ್ನಡ / हिन्दी / Mixed)
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="copilot-message"
+                    className="block text-xs font-medium text-slate-700"
+                  >
+                    Customer Message (English / ಕನ್ನಡ / हिन्दी / Mixed)
+                  </label>
+
+                  <button
+                    type="button"
+                    onClick={handleToggleVoice}
+                    disabled={!speechSupported}
+                    title={
+                      speechSupported
+                        ? isListening
+                          ? 'Stop voice input'
+                          : 'Speak customer order (en-IN)'
+                        : 'Voice input is not supported in this browser'
+                    }
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
+                      !speechSupported
+                        ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
+                        : isListening
+                        ? 'border-rose-200 bg-rose-50 text-rose-700'
+                        : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700'
+                    }`}
+                  >
+                    {isListening ? (
+                      <>
+                        <span className="relative flex h-2 w-2">
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
+                          <span className="relative inline-flex h-2 w-2 rounded-full bg-rose-500" />
+                        </span>
+                        <MicOff className="h-3 w-3" />
+                        Listening...
+                      </>
+                    ) : (
+                      <>
+                        <Mic className="h-3 w-3" />
+                        Voice Input
+                      </>
+                    )}
+                  </button>
+                </div>
                 <textarea
                   id="copilot-message"
                   rows={4}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Paste WhatsApp message or customer request, e.g., I need 20 blue shirts, size M, by Friday."
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  placeholder="Paste WhatsApp message or click Voice Input, e.g., I need 20 blue shirts, size M, by Friday."
+                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                 />
+                {voiceError && (
+                  <p className="mt-1 text-[11px] text-amber-700">{voiceError}</p>
+                )}
               </div>
 
               {error && (
@@ -266,7 +476,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                 Ready to assist Kaveri Vastra Retail
               </h3>
               <p className="mt-1.5 max-w-md text-sm text-slate-500">
-                Select a quick-fill scenario or enter a customer message to extract intent, check live stock, detect 72h duplicates, estimate delivery, and stage an approval-ready quote.
+                Select a quick demo scenario or enter a customer message to extract intent, check live stock, detect 72h duplicates, estimate delivery, and stage an approval-ready quote.
               </p>
             </div>
           )}
@@ -282,6 +492,86 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
 
           {result && !submitting && (
             <>
+              {/* Agent Execution Trace — Bounded Orchestrator */}
+              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                  <div className="flex items-center gap-2">
+                    <Bot className="h-4 w-4 text-blue-600" />
+                    <h3 className="text-sm font-semibold text-slate-900">
+                      Agent Execution Trace — Bounded Orchestrator
+                    </h3>
+                  </div>
+                  <span className="text-[11px] font-medium text-slate-500">
+                    Zero LLM SQL · Zero LLM Pricing
+                  </span>
+                </div>
+
+                <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {traceSteps.map((trace) => {
+                    const toneMap = {
+                      ok: {
+                        card: 'border-emerald-200/80 bg-emerald-50/40',
+                        pill: 'bg-emerald-100 text-emerald-800',
+                        icon: CheckCircle2,
+                        iconClass: 'text-emerald-600',
+                      },
+                      warn: {
+                        card: 'border-amber-200/80 bg-amber-50/40',
+                        pill: 'bg-amber-100 text-amber-800',
+                        icon: AlertTriangle,
+                        iconClass: 'text-amber-600',
+                      },
+                      danger: {
+                        card: 'border-rose-200/80 bg-rose-50/40',
+                        pill: 'bg-rose-100 text-rose-800',
+                        icon: ShieldAlert,
+                        iconClass: 'text-rose-600',
+                      },
+                      info: {
+                        card: 'border-blue-200/80 bg-blue-50/40',
+                        pill: 'bg-blue-100 text-blue-800',
+                        icon: CheckCircle2,
+                        iconClass: 'text-blue-600',
+                      },
+                      muted: {
+                        card: 'border-slate-200 bg-slate-50/60',
+                        pill: 'bg-slate-200/80 text-slate-700',
+                        icon: Clock,
+                        iconClass: 'text-slate-500',
+                      },
+                    };
+                    const tone = toneMap[trace.status] || toneMap.muted;
+                    const TraceIcon = tone.icon;
+
+                    return (
+                      <div
+                        key={trace.step}
+                        className={`rounded-lg border px-3 py-2.5 text-xs ${tone.card}`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900">
+                            <TraceIcon className={`h-3.5 w-3.5 shrink-0 ${tone.iconClass}`} />
+                            <span>
+                              {trace.step}. {trace.title}
+                            </span>
+                          </span>
+                        </div>
+                        <div className="mt-1.5">
+                          <span
+                            className={`inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold ${tone.pill}`}
+                          >
+                            {trace.badge}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-[11px] leading-snug text-slate-600 tabular-nums">
+                          {trace.detail}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
               {/* Understood Intent & Explanation */}
               <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
                 <div className="flex flex-wrap items-start justify-between gap-3">
