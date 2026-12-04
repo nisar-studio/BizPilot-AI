@@ -24,10 +24,20 @@ import {
   updateProduct,
 } from './services/api';
 
+const THEME_STORAGE_KEY = 'bizpilot-theme';
+
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [loading, setLoading] = useState(true);
   const [errorBanner, setErrorBanner] = useState(null);
+  const [theme, setTheme] = useState(() => {
+    if (typeof window === 'undefined') return 'light';
+    try {
+      return window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
 
   const [health, setHealth] = useState({
     business_name: 'Kaveri Vastra Retail',
@@ -42,6 +52,22 @@ export default function App() {
   useEffect(() => {
     document.title = 'BizPilot AI — Kaveri Vastra Retail';
   }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+      root.style.colorScheme = 'dark';
+    } else {
+      root.classList.remove('dark');
+      root.style.colorScheme = 'light';
+    }
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage persistence errors in restricted browser modes
+    }
+  }, [theme]);
 
   const loadDashboardData = useCallback(async () => {
     const [
@@ -251,19 +277,21 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen bg-[#F8FAFC] text-slate-900 transition-colors duration-200 dark:bg-[#090E1A] dark:text-slate-100">
       <Sidebar
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
         pendingApprovalsCount={pendingApprovalsCount}
         aiMode={health.ai_mode}
         businessName={health.business_name || 'Kaveri Vastra Retail'}
+        theme={theme}
+        onSetTheme={setTheme}
       />
 
       <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
         <div className="mx-auto max-w-7xl space-y-5">
           {errorBanner && (
-            <div className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            <div className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200">
               <span>{errorBanner}</span>
               <button
                 type="button"
