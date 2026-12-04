@@ -3,8 +3,43 @@ import json
 import re
 from typing import Optional
 
-from app.config import get_gemini_api_key, get_gemini_model
+import httpx
+
+from app.config import get_groq_api_key, get_groq_model
 from app.schemas.schemas import ExtractedOrderIntent
+
+GROQ_CHAT_COMPLETIONS_URL = "https://api.groq.com/openai/v1/chat/completions"
+
+EXTRACTED_ORDER_INTENT_JSON_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "customer_name": {"type": ["string", "null"]},
+        "product_name": {"type": ["string", "null"]},
+        "product_category": {"type": ["string", "null"]},
+        "colour": {"type": ["string", "null"]},
+        "size": {"type": ["string", "null"]},
+        "quantity": {"type": ["integer", "null"]},
+        "requested_delivery_date": {"type": ["string", "null"]},
+        "language": {"type": "string"},
+        "special_instructions": {"type": ["string", "null"]},
+        "missing_fields": {"type": "array", "items": {"type": "string"}},
+        "clarifying_question": {"type": ["string", "null"]},
+    },
+    "required": [
+        "customer_name",
+        "product_name",
+        "product_category",
+        "colour",
+        "size",
+        "quantity",
+        "requested_delivery_date",
+        "language",
+        "special_instructions",
+        "missing_fields",
+        "clarifying_question",
+    ],
+    "additionalProperties": False,
+}
 
 # Multilingual dictionaries for deterministic MOCK_DEMO fallback parsing
 _COLOUR_MAP = {
@@ -168,11 +203,9 @@ def _extract_delivery_date(text: str, today: date) -> Optional[str]:
 
 
 def _extract_size(text: str) -> Optional[str]:
-    # Free size check
     if re.search(r"\bfree\s*size\b", text, re.IGNORECASE):
         return "Free Size"
 
-    # Explicit size label: "size M", "M size", "ಸೈಜ್ M", "साइज L"
     explicit = re.search(
         r"(?:\bsize\s*[:\-]?\s*(XXL|XL|XS|S|M|L|3[68]|4[0246])\b|\b(XXL|XL|XS|S|M|L)\s+size\b|(?:ಸೈಜ್|साइज)\s*[:\-]?\s*(XXL|XL|XS|S|M|L)\b)",
         text,
@@ -183,11 +216,9 @@ def _extract_size(text: str) -> Optional[str]:
             if grp:
                 return grp.upper()
 
-    # Standalone upper-case size token when paired with apparel context
     standalone = re.search(r"(?<![A-Za-z])(XXL|XL|XS|M|L|S)(?![A-Za-z])", text)
     if standalone:
         token = standalone.group(1)
-        # Avoid false positives on lowercase 's' or 'm' unless clearly uppercase
         if token in ("XXL", "XL", "XS", "M", "L", "S") and re.search(rf"\b{token}\b", text):
             return token
 
@@ -195,10 +226,8 @@ def _extract_size(text: str) -> Optional[str]:
 
 
 def _extract_quantity(text: str, language: str = "en") -> Optional[int]:
-    # Avoid matching dates like 2026-12-10 or phone numbers >= 6 digits
     cleaned = re.sub(r"\b20\d{2}-\d{2}-\d{2}\b", " ", text)
     cleaned = re.sub(r"\+?\d[\d\s\-]{7,}\d", " ", cleaned)
-    # Remove size numbers like "size 40"
     cleaned = re.sub(r"\bsize\s*[:\-]?\s*\d+\b", " ", cleaned, flags=re.IGNORECASE)
 
     num_match = re.search(r"\b(\d{1,4})\b", cleaned)
@@ -213,7 +242,6 @@ def _extract_quantity(text: str, language: str = "en") -> Optional[int]:
             return val
 
     if language in ("hi", "kn", "mixed"):
-        # Avoid English auxiliary "do you / do we / do they / do I"
         indic_cleaned = re.sub(r"\bdo\s+(?:you|we|they|i|not)\b", " ", lower)
         for word, val in sorted(_INDIC_WORD_NUMBERS.items(), key=lambda x: -len(x[0])):
             if re.search(rf"\b{re.escape(word)}\b", indic_cleaned):
@@ -233,7 +261,7 @@ def _build_clarifying_question(missing_fields: list[str], language: str) -> Opti
 
 
 def parse_order_intent_mock(message: str, customer_name: Optional[str] = None) -> ExtractedOrderIntent:
-    """Deterministic multilingual parser used only when live Gemini is unavailable."""
+    """Deterministic multilingual parser used only when live Groq AI is unavailable."""
     today = date.today()
     language = _detect_language(message)
     lower = message.lower()
@@ -289,22 +317,22 @@ def parse_order_intent_mock(message: str, customer_name: Optional[str] = None) -
     )
 
 
-def extract_order_intent_with_gemini(
+def extract_order_intent_with_groq(
     message: str, customer_name: Optional[str] = None
 ) -> tuple[ExtractedOrderIntent, str, Optional[str]]:
     """
-    Extract structured order intent using official google-genai SDK.
-    Falls back cleanly to MOCK_DEMO when GEMINI_API_KEY is missing or API call fails.
+    Extract structured order intent via Groq Chat Completions Structured Outputs.
+    Falls back cleanly to MOCK_DEMO when GROQ_API_KEY is missing or the API call fails.
     """
-    api_key = get_gemini_api_key()
-    model_name = get_gemini_model()
+    api_key = get_groq_api_key()
+    model_name = get_groq_model()
 
     if not api_key:
         intent = parse_order_intent_mock(message, customer_name=customer_name)
         return (
             intent,
             "MOCK_DEMO",
-            "GEMINI_API_KEY is not configured; using deterministic MOCK_DEMO parser (not live Gemini AI).",
+            "GROQ_API_KEY is not configured; using deterministic MOCK_DEMO parser (not live Groq AI).",
         )
 
     today_str = date.today().isoformat()
@@ -325,29 +353,39 @@ def extract_order_intent_with_gemini(
         f"Customer message: {message}"
     )
 
+    payload = {
+        "model": model_name,
+        "temperature": 0.1,
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "extracted_order_intent",
+                "strict": True,
+                "schema": EXTRACTED_ORDER_INTENT_JSON_SCHEMA,
+            },
+        },
+    }
+
     try:
-        from google import genai
-        from google.genai import types
-
-        client = genai.Client(api_key=api_key)
-        response = client.models.generate_content(
-            model=model_name,
-            contents=user_prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=system_prompt,
-                response_mime_type="application/json",
-                response_schema=ExtractedOrderIntent,
-                temperature=0.1,
-            ),
+        response = httpx.post(
+            GROQ_CHAT_COMPLETIONS_URL,
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            },
+            json=payload,
+            timeout=30.0,
         )
+        response.raise_for_status()
 
-        parsed_obj = getattr(response, "parsed", None)
-        if isinstance(parsed_obj, ExtractedOrderIntent):
-            intent = parsed_obj
-        else:
-            raw_text = (getattr(response, "text", None) or "").strip()
-            data = json.loads(raw_text)
-            intent = ExtractedOrderIntent.model_validate(data)
+        resp_json = response.json()
+        content = resp_json["choices"][0]["message"]["content"]
+        data = json.loads(content) if isinstance(content, str) else content
+        intent = ExtractedOrderIntent.model_validate(data)
 
         if customer_name and not intent.customer_name:
             intent.customer_name = customer_name
@@ -362,12 +400,12 @@ def extract_order_intent_with_gemini(
         if missing and not intent.clarifying_question:
             intent.clarifying_question = _build_clarifying_question(missing, intent.language)
 
-        return intent, "LIVE_GEMINI", None
+        return intent, "GROQ_LIVE", None
 
     except Exception as exc:
         intent = parse_order_intent_mock(message, customer_name=customer_name)
         return (
             intent,
             "MOCK_DEMO",
-            f"Live Gemini ({model_name}) call failed ({exc.__class__.__name__}: {exc}); using MOCK_DEMO parser.",
+            f"Groq API ({model_name}) call failed ({exc.__class__.__name__}: {exc}); using MOCK_DEMO parser.",
         )

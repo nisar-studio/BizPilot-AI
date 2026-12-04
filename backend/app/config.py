@@ -12,12 +12,12 @@ def get_database_url() -> str:
     return os.getenv("DATABASE_URL", "sqlite:///./bizpilot.db")
 
 
-def get_gemini_api_key() -> str:
-    return os.getenv("GEMINI_API_KEY", "").strip()
+def get_groq_api_key() -> str:
+    return os.getenv("GROQ_API_KEY", "").strip()
 
 
-def get_gemini_model() -> str:
-    return os.getenv("GEMINI_MODEL", "gemini-4-neon").strip() or "gemini-4-neon"
+def get_groq_model() -> str:
+    return os.getenv("GROQ_MODEL", "openai/gpt-oss-120b").strip() or "openai/gpt-oss-120b"
 
 
 def get_business_name() -> str:

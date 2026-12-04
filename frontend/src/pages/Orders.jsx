@@ -82,7 +82,10 @@ export default function Orders({
   onCustomerConfirm = async () => {},
   onDispatch = async () => {},
 }) {
-  const safeOrders = Array.isArray(orders) ? orders : [];
+  const safeOrders = useMemo(
+    () => (Array.isArray(orders) ? orders : []),
+    [orders]
+  );
 
   const [activeStatus, setActiveStatus] = useState("ALL");
   const [expandedOrderIds, setExpandedOrderIds] = useState(() => new Set());

@@ -21,7 +21,7 @@ from app.models.models import (
     Quotation,
 )
 from app.schemas.schemas import ExtractedOrderIntent
-from app.services.gemini_service import extract_order_intent_with_gemini
+from app.services.ai_service import extract_order_intent_with_groq
 
 
 def serialize_product(product: Product) -> dict:
@@ -52,8 +52,8 @@ def _parse_iso_date(date_str: Optional[str]) -> Optional[date]:
 
 # Tool 1: extract_order_intent
 def extract_order_intent(message: str, customer_name: Optional[str] = None) -> dict:
-    """Tool 1: Extract structured order intent using Gemini (or labelled MOCK_DEMO fallback)."""
-    intent, ai_mode, ai_warning = extract_order_intent_with_gemini(
+    """Tool 1: Extract structured order intent using Groq AI (or labelled MOCK_DEMO fallback)."""
+    intent, ai_mode, ai_warning = extract_order_intent_with_groq(
         message=message, customer_name=customer_name
     )
     return {
