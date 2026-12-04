@@ -19,15 +19,22 @@
 
 ## Problem
 
-Indian retail MSMEs (modeled via our demo tenant, **Kaveri Vastra Retail**) process daily orders across chaotic English and Kanglish WhatsApp chats, phone calls, and walk-ins. Counter staff manually check shelves, calculate GST by hand, and accidentally oversell limited sizes.
+Indian retail MSMEs (modeled via our demo tenant, **Kaveri Vastra Retail**) handle daily orders across chaotic English and Kanglish WhatsApp messages, phone calls, and walk-ins. Staff manually check shelves, calculate GST by hand, and accidentally oversell limited sizes.
 
-Standard autonomous chatbots make retail operations worse: unconstrained LLMs hallucinate discounts, fabricate GST math, promise out-of-stock SKUs, and send unreviewed quotes directly to buyers.
+Dropping an unconstrained AI chatbot onto retail operations makes things worse: LLMs hallucinate discounts, fabricate GST math, promise out-of-stock SKUs, and message customers without owner sign-off.
 
 ---
 
-## Solution
+## Target Users
 
-**BizPilot AI** separates language understanding from business execution using a single **Bounded Orchestrator**: **Groq (`openai/gpt-oss-120b`)** performs *only* strict-JSON intent extraction, while **9 deterministic Python tools**, an **atomic two-phase inventory ledger**, and a mandatory **Human Approval Centre** govern every rupee, stock unit, and outgoing quote.
+- **Indian Retail & Wholesale MSME Owners:** Apparel, textile, hardware, and local distribution shops managing multi-SKU inventory with small teams.
+- **Store Counter & Dispatch Staff:** Busy operators taking walk-in, phone, and WhatsApp orders who need hands-free order intake, instant stock visibility, and error-free GST quotations without learning complex ERP software.
+
+---
+
+## Solution Summary
+
+**BizPilot AI** separates language understanding from business execution using a single **Bounded Orchestrator**. **Groq (`openai/gpt-oss-120b`)** handles *only* strict-JSON intent extraction, while **9 deterministic Python tools**, an **atomic two-phase inventory ledger**, and a mandatory **Human Approval Centre** govern every rupee, stock unit, and outgoing quote.
 
 ```mermaid
 flowchart LR
@@ -39,15 +46,28 @@ flowchart LR
     F --> G["Live Dashboard<br/>& KPIs"]
 ```
 
-### Key Safeguards & Features
+---
 
-* **Zero LLM Math:** 100% deterministic Python pricing from SQLite SKU rates, bulk discount rules, and 5% GST.
-* **Hands-Free Voice-to-Agent (`en-IN`) & Scenario Chips:** Counter staff speak walk-in or phone orders to trigger the full intake pipeline automatically, plus 4 one-click test chips (`Shortage`, `Kanglish`, `Duplicate`, `Missing Qty`).
-* **Live 4-Step Agent Execution Trace:** Displays every bounded orchestrator step transparently (`Intent Extraction` → `Catalog & Stock Check` → `Risk & Delivery Guard` → `Pricing & Human Gate`).
-* **Mandatory Human-in-the-Loop Approval:** Surfaces amber shortage and 72-hour duplicate banners with inline **Edit & Approve** quantity adjustments before any quotation is issued.
-* **GST ReportLab PDFs & WhatsApp Business Preview:** Generates downloadable INR quotation PDFs and an authentic WhatsApp Business preview modal enforcing an explicit **"Estimate Only — Not Guaranteed"** delivery policy.
-* **Atomic Two-Phase Inventory Ledger:** Drafts lock zero stock; **Customer Accept** executes `RESERVE` (`available ↓`, `reserved ↑`) and **Dispatch** executes `DISPATCH` (`on_hand ↓`, `reserved ↓`).
-* **Offline Failover & Dual Theme:** Automatic **`MOCK_DEMO`** fallback if API keys or Wi-Fi drop, wrapped in a Tailwind v4 **Studio Light / Carbon-Black Dark** interface.
+## What Is Innovative?
+
+| Innovation | Why It Matters |
+| :--- | :--- |
+| **Bounded Orchestrator Over Multi-Agent Swarms** | Uses the LLM strictly for multilingual intent parsing while locking all pricing, 5% GST, bulk discounts, and inventory writes inside 9 deterministic Python tools — eliminating LLM math hallucinations. |
+| **Transparent 4-Step Agent Execution Trace** | Surfaces every live orchestrator step (`Intent Extraction` → `Catalog & Stock Check` → `Risk & Delivery Guard` → `Pricing & Human Gate`) directly in the UI so operators trust every AI draft. |
+| **Atomic Two-Phase Inventory Ledger** | Separates `on_hand`, `reserved`, and `available` stock so AI drafts never lock shelves — stock reserves only on customer confirmation (`RESERVE`) and deducts physically only on shipment (`DISPATCH`). |
+| **Zero-Click Voice-to-Agent (`en-IN`) + Kanglish Intake** | Counter staff speak a phone or walk-in order out loud to run the full extraction, stock check, and approval draft automatically — built for real Indian retail workflows. |
+| **Resilient Offline `MOCK_DEMO` Failover** | Gracefully falls back to deterministic local parsing if internet or API keys drop, keeping shop billing and inventory running uninterrupted on SQLite. |
+
+---
+
+## Key Features & Workflows
+
+1. **Multilingual & Voice Order Intake (`AI Copilot`):** Accepts English and Kanglish messages (e.g., *"Anna 10 neeli shirt size M nale beku"*), supports hands-free **Voice-to-Agent**, includes 4 one-click demo chips (`Shortage`, `Kanglish`, `Duplicate`, `Missing Qty`), and renders a live 4-step **Agent Execution Trace**.
+2. **Proactive Risk & Shortage Guardrails:** Automatically detects stock shortages (`15 available vs 20 requested`), suggests same-size catalog alternatives, runs a **72-hour duplicate order guard**, and enforces an **"Estimate Only — Not Guaranteed"** delivery policy.
+3. **Human-in-the-Loop Approval (`Approval Centre`):** Queues every AI-drafted order with amber shortage/duplicate risk banners so owners can **Edit & Approve** quantities (e.g., `20 → 10`) or reject before any quote leaves the shop.
+4. **GST Quotations & WhatsApp Preview (`Quotations`):** Generates downloadable **ReportLab** INR quotation PDFs (subtotal, bulk discount, 5% GST, grand total) paired with a **WhatsApp Business Preview** modal.
+5. **Two-Phase Fulfillment & Stock Ledger (`Orders` & `Inventory`):** Tracks order timelines end-to-end with **Simulate Customer Accept** (`RESERVE`) and **Dispatch Order** (`DISPATCH`) updating `on_hand`, `reserved`, and `available` units atomically.
+6. **Live Operations Dashboard & Dual Theme (`Dashboard`):** Real-time KPIs, 4-step Order Lifecycle Pipeline, Inventory Health bars, pulsing `GROQ_LIVE` / `MOCK_DEMO` status badge, and instant **Studio Light / Carbon-Black Dark** switching.
 
 ---
 
@@ -55,7 +75,7 @@ flowchart LR
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Backend & Database** | FastAPI, Uvicorn, SQLAlchemy ORM (8 models), SQLite, Pydantic, ReportLab |
+| **Backend & Data** | FastAPI, Uvicorn, SQLAlchemy ORM (8 models), SQLite, Pydantic, ReportLab |
 | **AI & Orchestration** | Groq API (`openai/gpt-oss-120b` strict JSON), Bounded Python Orchestrator (9 tools), `MOCK_DEMO` fallback |
 | **Frontend** | React, Vite 8, Tailwind CSS v4, Lucide Icons, Native Web Speech API (`en-IN`) |
 | **Testing & Quality** | `pytest` (14/14 passing), `oxlint` (0 warnings, 0 errors), Vite production build (`< 1s`) |
@@ -84,7 +104,7 @@ npm install
 npm run dev
 ```
 
-Open **`http://localhost:5173`** (Backend health check: `http://127.0.0.1:8000/api/health`).
+Open **`http://localhost:5173`** (API health check: `http://127.0.0.1:8000/api/health`).
 
 ---
 
@@ -92,37 +112,12 @@ Open **`http://localhost:5173`** (Backend health check: `http://127.0.0.1:8000/a
 
 Seeded baseline (**Kaveri Vastra Retail**): `SHRT-BLU-M` starts at **17 on hand / 2 reserved / 15 available**.
 
-1. **Dashboard** — Verify live **`GROQ_LIVE`** telemetry, KPIs, and 4-step pipeline (with Light/Dark mode toggle).
-2. **AI Copilot** — Trigger **`Shortage · 20 Blue M`** (or Voice-to-Agent) and inspect the 4-step **Agent Execution Trace** catching `15 available vs 20 requested` *(optional: **`Kanglish · 10 Neeli M`** or **`Duplicate Check`**)*.
+1. **Dashboard** — Verify live **`GROQ_LIVE`** status, KPIs, 4-step pipeline, and Light/Dark theme switcher.
+2. **AI Copilot** — Trigger **`Shortage · 20 Blue M`** (or **Voice-to-Agent**) and inspect the 4-step **Agent Execution Trace** catching `15 available vs 20 requested` *(optional: **`Kanglish · 10 Neeli M`** or **`Duplicate Check`**)*.
 3. **Approval Centre** — Review the shortage risk banner, then **Edit & Approve** quantity from `20` → `10`.
-4. **Quotations** — Download the **ReportLab GST PDF**, then click **Send Quotation (Demo)** for the **WhatsApp Business Preview** modal.
+4. **Quotations** — Download the **ReportLab GST PDF**, then click **Send Quotation (Demo)** to open the **WhatsApp Business Preview** modal.
 5. **Orders & Inventory** — Click **Simulate Customer Accept** (`RESERVE`) → **Dispatch Order** (`DISPATCH`) and verify `SHRT-BLU-M` updates atomically.
-6. **Dashboard** — Return to watch live revenue, pipeline bars, and Inventory Health update in real time.
-
----
-
-## Project Structure
-
-```text
-BizPilot-AI/
-├── backend/
-│   ├── app/
-│   │   ├── agents/          # Bounded orchestrator (Groq + MOCK_DEMO) & 9 deterministic tools
-│   │   ├── api/             # FastAPI routers (agent, approvals, quotations, orders, inventory, dashboard)
-│   │   ├── data/            # Seed constants & QA prompts (seed_data.py)
-│   │   ├── models/          # 8 SQLAlchemy ORM models
-│   │   ├── schemas/         # Strict Pydantic contracts
-│   │   ├── services/        # Atomic inventory ledger, pricing engine & ReportLab PDF service
-│   │   └── main.py          # FastAPI entrypoint & /api/health
-│   ├── tests/               # 14 automated pytest cases & qa_checklist.md
-│   └── seed.py              # Clean SQLite database seeder
-└── frontend/
-    └── src/
-        ├── components/      # Sidebar.jsx (nav + Light/Dark toggle), StatusBadges.jsx
-        ├── pages/           # Dashboard, Copilot, Approvals, Quotations, Orders, Inventory
-        ├── App.jsx
-        └── index.css        # Tailwind v4 dark variant & CSS micro-animations
-```
+6. **Dashboard** — Return to watch live revenue, pipeline stages, and Inventory Health bars update in real time.
 
 ---
 
@@ -142,9 +137,9 @@ Built across four dedicated feature branches and merged cleanly into `main`:
 
 | Teammate | Branch | Ownership & Deliverables |
 | :--- | :--- | :--- |
-| **Nisar** | `feat/nisar-core` | Core FastAPI backend, SQLAlchemy ORM (8 models), Groq (`openai/gpt-oss-120b`) extractor + `MOCK_DEMO` fallback, 9 deterministic tools, AI Copilot (`Copilot.jsx` — Voice-to-Agent, Scenario Chips, Agent Execution Trace), Dashboard, Studio Light / Carbon-Black Dark theme & motion polish, Git integration. |
-| **Shreshta** | `feat/shreshta-ops-ui` | Navigation shell (`Sidebar.jsx`), Inventory ledger UI (`Inventory.jsx` — `on_hand` / `reserved` / `available` bars, low-stock badges, Add/Edit modals), and Orders lifecycle UI (`Orders.jsx` — timelines, **Simulate Customer Accept** `RESERVE`, **Dispatch Order** `DISPATCH`). |
-| **Shreeraksha** | `feat/shreeraksha-decision-ui` | Translucent status badge system (`StatusBadges.jsx`), Human-in-the-Loop Approval Centre (`Approvals.jsx` — shortage/duplicate banners, inline **Edit & Approve**, Reject flows), and Quotations UI (`Quotations.jsx` — PDF download, **Send Quotation (Demo)**, **WhatsApp Business Preview** modal). |
+| **Nisar** | `feat/nisar-core` | Core FastAPI architecture, SQLAlchemy ORM (8 models), Groq (`openai/gpt-oss-120b`) extractor + `MOCK_DEMO` fallback, 9 deterministic tools, AI Copilot (`Copilot.jsx` — Voice-to-Agent, Scenario Chips, Agent Execution Trace), Dashboard, Studio Light / Carbon-Black Dark theme & motion polish, Git integration. |
+| **Shreshta** | `feat/shreshta-ops-ui` | Navigation shell (`Sidebar.jsx`), Inventory ledger UI (`Inventory.jsx` — `on_hand` / `reserved` / `available` bars, low-stock alerts, Add/Edit modals), and Orders lifecycle UI (`Orders.jsx` — timelines, **Simulate Customer Accept** `RESERVE`, **Dispatch Order** `DISPATCH`). |
+| **Shreeraksha** | `feat/shreeraksha-decision-ui` | Translucent status badge system (`StatusBadges.jsx`), Human-in-the-Loop Approval Centre (`Approvals.jsx` — shortage/duplicate risk banners, inline **Edit & Approve**, Reject flows), and Quotations UI (`Quotations.jsx` — PDF download, **Send Quotation (Demo)**, **WhatsApp Business Preview** modal). |
 | **Shravya** | `feat/shravya-data-pdf-qa` | Tenant fixtures & database seeder (`seed_data.py`, `seed.py` for Kaveri Vastra Retail), GST-compliant **ReportLab** PDF generator, 14/14 automated `pytest` unit & scenario tests (`test_core.py`, `test_bizpilot_scenarios.py`), and QA verification (`qa_checklist.md`). |
 
 ---
