@@ -306,10 +306,10 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+          <h1 className="text-2xl font-semibold tracking-tight text-neutral-950 dark:text-white">
             AI Operations Copilot
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
             Parse English, Kannada, Hindi, or mixed-language WhatsApp/walk-in inquiries into verified quotes & approval drafts.
           </p>
         </div>
@@ -317,8 +317,8 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
         <div
           className={`inline-flex items-center gap-2 self-start rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
             isGroqLive
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300'
-              : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300'
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/12 dark:text-emerald-400'
+              : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-500/25 dark:bg-amber-500/12 dark:text-amber-300'
           }`}
         >
           <span
@@ -332,7 +332,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
 
       {/* Warning banner when MOCK_DEMO is active */}
       {result?.ai_warning && (
-        <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+        <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/25 dark:bg-amber-500/12 dark:text-amber-300">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
           <div>
             <span className="font-semibold">Demo Parser Notice: </span>
@@ -344,16 +344,16 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* Left: Intake Form */}
         <div className="xl:col-span-5">
-          <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-3.5 dark:border-slate-800">
-              <div className="rounded-lg bg-blue-50 p-2 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300">
+          <div className="rounded-xl border border-neutral-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.025)] transition-colors duration-200 dark:border-white/[0.08] dark:bg-[#0E0E10] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
+            <div className="flex items-center gap-2 border-b border-neutral-100 pb-3.5 dark:border-white/[0.08]">
+              <div className="rounded-lg bg-blue-50 p-2 text-blue-600 dark:bg-blue-500/12 dark:text-blue-400">
                 <Bot className="h-5 w-5" />
               </div>
               <div>
-                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                <h2 className="text-base font-semibold tracking-tight text-neutral-950 dark:text-white">
                   Customer Message Intake
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-neutral-500 dark:text-neutral-400">
                   Deterministic inventory & GST checks run automatically
                 </p>
               </div>
@@ -361,7 +361,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
 
             {/* 1-Click Scenario Chips */}
             <div className="mt-4">
-              <p className="mb-2 text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <p className="mb-2 text-xs font-medium uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
                 Quick Demo Scenarios
               </p>
               <div className="flex flex-wrap gap-2">
@@ -370,7 +370,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                     key={scenario.label}
                     type="button"
                     onClick={() => handleQuickFill(scenario)}
-                    className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 transition-all duration-150 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 active:scale-95 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:border-blue-500/50 dark:hover:bg-blue-500/15 dark:hover:text-blue-300"
+                    className="rounded-full border border-neutral-200/90 bg-neutral-50 px-3 py-1 text-xs font-medium text-neutral-700 transition-all duration-150 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 active:scale-95 dark:border-white/[0.1] dark:bg-[#151518] dark:text-neutral-200 dark:hover:border-white/[0.18] dark:hover:bg-white/[0.06] dark:hover:text-white"
                   >
                     {scenario.label}
                   </button>
@@ -383,7 +383,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                 <div>
                   <label
                     htmlFor="copilot-customer-name"
-                    className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                    className="block text-xs font-medium text-neutral-700 dark:text-neutral-300"
                   >
                     Customer Name
                   </label>
@@ -393,13 +393,13 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="e.g., Ramesh Shetty"
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-blue-500/30"
+                    className="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-950 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-white/[0.1] dark:bg-[#0A0A0C] dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-blue-500/60 dark:focus:ring-blue-500/25"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="copilot-customer-phone"
-                    className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                    className="block text-xs font-medium text-neutral-700 dark:text-neutral-300"
                   >
                     Phone (Optional)
                   </label>
@@ -409,7 +409,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="+91 98450 11223"
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-blue-500/30"
+                    className="mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-950 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-white/[0.1] dark:bg-[#0A0A0C] dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-blue-500/60 dark:focus:ring-blue-500/25"
                   />
                 </div>
               </div>
@@ -418,7 +418,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                 <div className="flex items-center justify-between gap-2">
                   <label
                     htmlFor="copilot-message"
-                    className="block text-xs font-medium text-slate-700 dark:text-slate-300"
+                    className="block text-xs font-medium text-neutral-700 dark:text-neutral-300"
                   >
                     Customer Message (English / ಕನ್ನಡ / हिन्दी / Mixed)
                   </label>
@@ -435,10 +435,10 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                     }
                     className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-all duration-150 ${
                       !speechSupported || (submitting && !isListening)
-                        ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-500'
+                        ? 'cursor-not-allowed border-neutral-200 bg-neutral-100 text-neutral-400 dark:border-white/[0.08] dark:bg-[#151518] dark:text-neutral-500'
                         : isListening
-                        ? 'border-rose-200 bg-rose-50 text-rose-700 active:scale-95 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-300'
-                        : 'border-slate-200 bg-white text-slate-600 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 active:scale-95 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:border-blue-500/50 dark:hover:bg-blue-500/15 dark:hover:text-blue-300'
+                        ? 'border-rose-200 bg-rose-50 text-rose-700 active:scale-95 dark:border-rose-500/30 dark:bg-rose-500/12 dark:text-rose-400'
+                        : 'border-neutral-200/90 bg-white text-neutral-600 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 active:scale-95 dark:border-white/[0.1] dark:bg-[#151518] dark:text-neutral-200 dark:hover:border-white/[0.18] dark:hover:bg-white/[0.06] dark:hover:text-white'
                     }`}
                   >
                     {isListening ? (
@@ -464,7 +464,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Paste WhatsApp message or click Voice Input, e.g., I need 20 blue shirts, size M, by Friday."
-                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-blue-500/30"
+                  className="mt-1.5 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-950 placeholder:text-neutral-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 dark:border-white/[0.1] dark:bg-[#0A0A0C] dark:text-white dark:placeholder:text-neutral-500 dark:focus:border-blue-500/60 dark:focus:ring-blue-500/25"
                 />
                 {voiceError && (
                   <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-300">{voiceError}</p>
@@ -472,7 +472,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
               </div>
 
               {error && (
-                <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200">
+                <div className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700 dark:border-rose-500/25 dark:bg-rose-500/12 dark:text-rose-300">
                   {error}
                 </div>
               )}
@@ -480,7 +480,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-b from-blue-600 to-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-[0_1px_2px_rgba(37,99,235,0.3),inset_0_1px_0_rgba(255,255,255,0.18)] transition hover:from-blue-500 hover:to-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting ? (
                   <>
@@ -501,34 +501,34 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
         {/* Right: Structured Agent Output */}
         <div className="space-y-4 xl:col-span-7">
           {!result && !submitting && (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center transition-colors duration-200 dark:border-slate-700 dark:bg-slate-900">
-              <div className="rounded-full bg-slate-100 p-3 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-neutral-300 bg-white px-6 py-16 text-center shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-colors duration-200 dark:border-white/[0.12] dark:bg-[#0E0E10]">
+              <div className="rounded-full bg-neutral-100 p-3 text-neutral-500 dark:bg-[#151518] dark:text-neutral-400">
                 <Sparkles className="h-6 w-6" />
               </div>
-              <h3 className="mt-4 text-base font-semibold text-slate-900 dark:text-slate-100">
+              <h3 className="mt-4 text-base font-semibold tracking-tight text-neutral-950 dark:text-white">
                 Ready to assist Kaveri Vastra Retail
               </h3>
-              <p className="mt-1.5 max-w-md text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-1.5 max-w-md text-sm text-neutral-500 dark:text-neutral-400">
                 Select a quick demo scenario or enter a customer message to extract intent, check live stock, detect 72h duplicates, estimate delivery, and stage an approval-ready quote.
               </p>
             </div>
           )}
 
           {submitting && (
-            <div className="animate-fade-up rounded-xl border border-blue-200/80 bg-white p-6 shadow-xs dark:border-blue-500/30 dark:bg-slate-900">
+            <div className="animate-fade-up rounded-xl border border-blue-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.025)] dark:border-blue-500/25 dark:bg-[#0E0E10] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <Loader2 className="h-5 w-5 animate-spin text-blue-600 dark:text-blue-400" />
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <h3 className="text-sm font-semibold text-neutral-950 dark:text-white">
                     Bounded Orchestrator Running...
                   </h3>
                 </div>
-                <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-medium text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">
+                <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-medium text-blue-700 dark:bg-blue-500/12 dark:text-blue-400">
                   Deterministic Tools Active
                 </span>
               </div>
 
-              <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+              <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-white/[0.08]">
                 <div className="h-full w-full animate-shimmer-bar rounded-full" />
               </div>
 
@@ -542,7 +542,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                   <span
                     key={stepLabel}
                     style={{ animationDelay: `${stepIdx * 160}ms` }}
-                    className="inline-flex animate-pulse items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200"
+                    className="inline-flex animate-pulse items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 text-xs font-medium text-neutral-700 dark:border-white/[0.08] dark:bg-[#151518] dark:text-neutral-200"
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />
                     {stepLabel}
@@ -555,15 +555,15 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
           {result && !submitting && (
             <>
               {/* Agent Execution Trace — Bounded Orchestrator */}
-              <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-xs transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5 dark:border-slate-800">
+              <div className="rounded-xl border border-neutral-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.025)] transition-colors duration-200 dark:border-white/[0.08] dark:bg-[#0E0E10] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 pb-2.5 dark:border-white/[0.08]">
                   <div className="flex items-center gap-2">
                     <Bot className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <h3 className="text-sm font-semibold tracking-tight text-neutral-950 dark:text-white">
                       Agent Execution Trace — Bounded Orchestrator
                     </h3>
                   </div>
-                  <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
                     Zero LLM SQL · Zero LLM Pricing
                   </span>
                 </div>
@@ -572,34 +572,34 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                   {traceSteps.map((trace, idx) => {
                     const toneMap = {
                       ok: {
-                        card: 'border-emerald-200/80 bg-emerald-50/40 dark:border-emerald-500/30 dark:bg-emerald-500/10',
-                        pill: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300',
+                        card: 'border-emerald-200/80 bg-emerald-50/40 dark:border-emerald-500/25 dark:bg-emerald-500/10',
+                        pill: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-400',
                         icon: CheckCircle2,
                         iconClass: 'text-emerald-600 dark:text-emerald-400',
                       },
                       warn: {
-                        card: 'border-amber-200/80 bg-amber-50/40 dark:border-amber-500/30 dark:bg-amber-500/10',
-                        pill: 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300',
+                        card: 'border-amber-200/80 bg-amber-50/40 dark:border-amber-500/25 dark:bg-amber-500/10',
+                        pill: 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300',
                         icon: AlertTriangle,
                         iconClass: 'text-amber-600 dark:text-amber-400',
                       },
                       danger: {
-                        card: 'border-rose-200/80 bg-rose-50/40 dark:border-rose-500/30 dark:bg-rose-500/10',
-                        pill: 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300',
+                        card: 'border-rose-200/80 bg-rose-50/40 dark:border-rose-500/25 dark:bg-rose-500/10',
+                        pill: 'bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-400',
                         icon: ShieldAlert,
                         iconClass: 'text-rose-600 dark:text-rose-400',
                       },
                       info: {
-                        card: 'border-blue-200/80 bg-blue-50/40 dark:border-blue-500/30 dark:bg-blue-500/10',
-                        pill: 'bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300',
+                        card: 'border-blue-200/80 bg-blue-50/40 dark:border-blue-500/25 dark:bg-blue-500/10',
+                        pill: 'bg-blue-100 text-blue-800 dark:bg-blue-500/15 dark:text-blue-400',
                         icon: CheckCircle2,
                         iconClass: 'text-blue-600 dark:text-blue-400',
                       },
                       muted: {
-                        card: 'border-slate-200 bg-slate-50/60 dark:border-slate-800 dark:bg-slate-950/60',
-                        pill: 'bg-slate-200/80 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
+                        card: 'border-neutral-200/80 bg-neutral-50/70 dark:border-white/[0.08] dark:bg-[#151518]',
+                        pill: 'bg-neutral-200/80 text-neutral-700 dark:bg-white/[0.08] dark:text-neutral-300',
                         icon: Clock,
-                        iconClass: 'text-slate-500 dark:text-slate-400',
+                        iconClass: 'text-neutral-500 dark:text-neutral-400',
                       },
                     };
                     const tone = toneMap[trace.status] || toneMap.muted;
@@ -612,7 +612,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                         className={`animate-fade-up rounded-lg border px-3 py-2.5 text-xs ${tone.card}`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1.5 font-semibold text-slate-900 dark:text-slate-100">
+                          <span className="inline-flex items-center gap-1.5 font-semibold text-neutral-950 dark:text-white">
                             <TraceIcon className={`h-3.5 w-3.5 shrink-0 ${tone.iconClass}`} />
                             <span>
                               {trace.step}. {trace.title}
@@ -626,7 +626,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                             {trace.badge}
                           </span>
                         </div>
-                        <p className="mt-1 text-[11px] leading-snug text-slate-600 tabular-nums dark:text-slate-300">
+                        <p className="mt-1 text-[11px] leading-snug text-neutral-600 tabular-nums dark:text-neutral-300">
                           {trace.detail}
                         </p>
                       </div>
@@ -636,14 +636,14 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
               </div>
 
               {/* Understood Intent & Explanation */}
-              <div className="rounded-xl border border-slate-200/80 bg-white p-5 shadow-xs transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900">
+              <div className="rounded-xl border border-neutral-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.025)] transition-colors duration-200 dark:border-white/[0.08] dark:bg-[#0E0E10] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-1">
                     <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400">
                       <Sparkles className="h-3.5 w-3.5" />
                       Understood Intent
                     </span>
-                    <p className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                    <p className="text-base font-semibold text-neutral-950 dark:text-white">
                       {result.understood_intent}
                     </p>
                   </div>
@@ -651,21 +651,21 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                     <button
                       type="button"
                       onClick={onGoToApprovals}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-700"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-b from-blue-600 to-indigo-600 px-3.5 py-2 text-xs font-medium text-white shadow-[0_1px_2px_rgba(37,99,235,0.3),inset_0_1px_0_rgba(255,255,255,0.18)] transition hover:from-blue-500 hover:to-indigo-500"
                     >
                       Open Approval Centre
                       <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   )}
                 </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                <p className="mt-2.5 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
                   {result.explanation}
                 </p>
               </div>
 
               {/* Clarifying Question (when missing product or quantity) */}
               {result.clarifying_question && (
-                <div className="flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900 dark:border-blue-500/30 dark:bg-blue-500/15 dark:text-blue-200">
+                <div className="flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900 dark:border-blue-500/25 dark:bg-blue-500/12 dark:text-blue-300">
                   <HelpCircle className="mt-0.5 h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" />
                   <div>
                     <p className="font-semibold">Clarification Needed Before Drafting Quote</p>
@@ -676,7 +676,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
 
               {/* Duplicate Warning */}
               {duplicate?.is_duplicate && (
-                <div className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200">
+                <div className="flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900 dark:border-rose-500/25 dark:bg-rose-500/12 dark:text-rose-300">
                   <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
                   <div>
                     <p className="font-semibold">72-Hour Duplicate Order Warning</p>
@@ -688,47 +688,47 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
               {/* Extracted Details + Stock Findings */}
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {/* Extracted Details Card */}
-                <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-xs transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900">
-                  <div className="flex items-center gap-2 border-b border-slate-100 pb-2.5 dark:border-slate-800">
+                <div className="rounded-xl border border-neutral-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.025)] transition-colors duration-200 dark:border-white/[0.08] dark:bg-[#0E0E10] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
+                  <div className="flex items-center gap-2 border-b border-neutral-100 pb-2.5 dark:border-white/[0.08]">
                     <UserCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <h3 className="text-sm font-semibold tracking-tight text-neutral-950 dark:text-white">
                       Extracted Order Details
                     </h3>
                   </div>
                   <dl className="mt-3 grid grid-cols-2 gap-y-2 text-xs">
-                    <dt className="text-slate-500 dark:text-slate-400">Customer</dt>
-                    <dd className="font-medium text-slate-900 dark:text-slate-100">
+                    <dt className="text-neutral-500 dark:text-neutral-400">Customer</dt>
+                    <dd className="font-medium text-neutral-950 dark:text-neutral-100">
                       {result.customer_context?.name || extracted?.customer_name || '—'}
                     </dd>
-                    <dt className="text-slate-500 dark:text-slate-400">Product / Category</dt>
-                    <dd className="font-medium text-slate-900 dark:text-slate-100">
+                    <dt className="text-neutral-500 dark:text-neutral-400">Product / Category</dt>
+                    <dd className="font-medium text-neutral-950 dark:text-neutral-100">
                       {extracted?.product_name || extracted?.product_category || '—'}
                     </dd>
-                    <dt className="text-slate-500 dark:text-slate-400">Colour & Size</dt>
-                    <dd className="font-medium text-slate-900 dark:text-slate-100">
+                    <dt className="text-neutral-500 dark:text-neutral-400">Colour & Size</dt>
+                    <dd className="font-medium text-neutral-950 dark:text-neutral-100">
                       {[extracted?.colour, extracted?.size].filter(Boolean).join(' · ') || '—'}
                     </dd>
-                    <dt className="text-slate-500 dark:text-slate-400">Quantity</dt>
-                    <dd className="font-medium text-slate-900 tabular-nums dark:text-slate-100">
+                    <dt className="text-neutral-500 dark:text-neutral-400">Quantity</dt>
+                    <dd className="font-medium text-neutral-950 tabular-nums dark:text-white">
                       {extracted?.quantity ?? '—'}
                     </dd>
-                    <dt className="text-slate-500 dark:text-slate-400">Language</dt>
-                    <dd className="font-medium uppercase text-slate-900 dark:text-slate-100">
+                    <dt className="text-neutral-500 dark:text-neutral-400">Language</dt>
+                    <dd className="font-medium uppercase text-neutral-950 dark:text-neutral-100">
                       {extracted?.language || 'en'}
                     </dd>
-                    <dt className="text-slate-500 dark:text-slate-400">Requested Date</dt>
-                    <dd className="font-medium text-slate-900 dark:text-slate-100">
+                    <dt className="text-neutral-500 dark:text-neutral-400">Requested Date</dt>
+                    <dd className="font-medium text-neutral-950 dark:text-neutral-100">
                       {extracted?.requested_delivery_date || 'Not specified'}
                     </dd>
                   </dl>
                 </div>
 
                 {/* Stock Findings Card */}
-                <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-xs transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-slate-800">
+                <div className="rounded-xl border border-neutral-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.025)] transition-colors duration-200 dark:border-white/[0.08] dark:bg-[#0E0E10] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
+                  <div className="flex items-center justify-between border-b border-neutral-100 pb-2.5 dark:border-white/[0.08]">
                     <div className="flex items-center gap-2">
                       <PackageCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      <h3 className="text-sm font-semibold tracking-tight text-neutral-950 dark:text-white">
                         Stock Findings
                       </h3>
                     </div>
@@ -736,10 +736,10 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                       <span
                         className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                           stock.status === 'IN_STOCK'
-                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300'
+                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/12 dark:text-emerald-400'
                             : stock.status === 'PARTIAL_STOCK'
-                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300'
-                            : 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300'
+                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-500/12 dark:text-amber-300'
+                            : 'bg-rose-100 text-rose-700 dark:bg-rose-500/12 dark:text-rose-400'
                         }`}
                       >
                         {stock.status.replace(/_/g, ' ')}
@@ -748,21 +748,21 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                   </div>
                   {stock && stock.found !== false ? (
                     <dl className="mt-3 grid grid-cols-2 gap-y-2 text-xs">
-                      <dt className="text-slate-500 dark:text-slate-400">Matched SKU</dt>
-                      <dd className="font-medium text-slate-900 dark:text-slate-100">{stock.sku}</dd>
-                      <dt className="text-slate-500 dark:text-slate-400">Product</dt>
-                      <dd className="font-medium text-slate-900 dark:text-slate-100">
+                      <dt className="text-neutral-500 dark:text-neutral-400">Matched SKU</dt>
+                      <dd className="font-medium text-neutral-950 dark:text-neutral-100">{stock.sku}</dd>
+                      <dt className="text-neutral-500 dark:text-neutral-400">Product</dt>
+                      <dd className="font-medium text-neutral-950 dark:text-neutral-100">
                         {stock.product_name}
                       </dd>
-                      <dt className="text-slate-500 dark:text-slate-400">Available / On Hand</dt>
-                      <dd className="font-medium text-slate-900 tabular-nums dark:text-slate-100">
+                      <dt className="text-neutral-500 dark:text-neutral-400">Available / On Hand</dt>
+                      <dd className="font-medium text-neutral-950 tabular-nums dark:text-white">
                         {stock.available_quantity} / {stock.stock_on_hand} units
                       </dd>
-                      <dt className="text-slate-500 dark:text-slate-400">Requested</dt>
-                      <dd className="font-medium text-slate-900 tabular-nums dark:text-slate-100">
+                      <dt className="text-neutral-500 dark:text-neutral-400">Requested</dt>
+                      <dd className="font-medium text-neutral-950 tabular-nums dark:text-white">
                         {stock.requested_quantity} units
                       </dd>
-                      <dt className="text-slate-500 dark:text-slate-400">Shortfall</dt>
+                      <dt className="text-neutral-500 dark:text-neutral-400">Shortfall</dt>
                       <dd
                         className={`font-semibold tabular-nums ${
                           stock.shortfall > 0
@@ -774,7 +774,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                       </dd>
                     </dl>
                   ) : (
-                    <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+                    <p className="mt-3 text-xs text-neutral-500 dark:text-neutral-400">
                       No exact catalog inventory matched yet.
                     </p>
                   )}
@@ -783,23 +783,23 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
 
               {/* Partial Fulfilment + Replenishment Draft */}
               {proposed && (proposed.partial_fulfilment || proposed.supplier_replenishment_draft) && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-4 shadow-xs dark:border-amber-500/30 dark:bg-amber-500/10">
-                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-amber-100">
+                <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-4 shadow-xs dark:border-amber-500/25 dark:bg-amber-500/10">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-neutral-950 dark:text-amber-200">
                     <RefreshCcw className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                     Proposed Solution: Partial Fulfilment + Draft Supplier Replenishment
                   </div>
-                  <p className="mt-1.5 text-xs text-slate-700 dark:text-slate-300">
+                  <p className="mt-1.5 text-xs text-neutral-700 dark:text-neutral-300">
                     {proposed.summary}
                   </p>
                   <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {proposed.partial_fulfilment && (
-                      <div className="rounded-lg border border-amber-200/80 bg-white p-3 text-xs dark:border-slate-800 dark:bg-slate-900/90">
-                        <p className="font-semibold text-slate-900 dark:text-slate-100">
+                      <div className="rounded-lg border border-amber-200/80 bg-white p-3 text-xs dark:border-white/[0.08] dark:bg-[#0E0E10]">
+                        <p className="font-semibold text-neutral-950 dark:text-white">
                           Partial Fulfilment Option
                         </p>
-                        <p className="mt-1 text-slate-600 dark:text-slate-300">
+                        <p className="mt-1 text-neutral-600 dark:text-neutral-300">
                           Ship immediately:{' '}
-                          <span className="font-semibold text-slate-900 tabular-nums dark:text-slate-100">
+                          <span className="font-semibold text-neutral-950 tabular-nums dark:text-white">
                             {proposed.partial_fulfilment.immediate_dispatch_quantity} units
                           </span>
                           {' · '}Backorder:{' '}
@@ -807,24 +807,24 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                             {proposed.partial_fulfilment.backorder_quantity} units
                           </span>
                         </p>
-                        <p className="mt-1 text-slate-500 dark:text-slate-400">
+                        <p className="mt-1 text-neutral-500 dark:text-neutral-400">
                           {proposed.partial_fulfilment.note}
                         </p>
                       </div>
                     )}
                     {proposed.supplier_replenishment_draft && (
-                      <div className="rounded-lg border border-amber-200/80 bg-white p-3 text-xs dark:border-slate-800 dark:bg-slate-900/90">
-                        <p className="font-semibold text-slate-900 dark:text-slate-100">
+                      <div className="rounded-lg border border-amber-200/80 bg-white p-3 text-xs dark:border-white/[0.08] dark:bg-[#0E0E10]">
+                        <p className="font-semibold text-neutral-950 dark:text-white">
                           Draft Supplier Replenishment
                         </p>
-                        <p className="mt-1 text-slate-600 dark:text-slate-300">
+                        <p className="mt-1 text-neutral-600 dark:text-neutral-300">
                           Suggested reorder:{' '}
-                          <span className="font-semibold text-slate-900 tabular-nums dark:text-slate-100">
+                          <span className="font-semibold text-neutral-950 tabular-nums dark:text-white">
                             {proposed.supplier_replenishment_draft.suggested_reorder_quantity} units
                           </span>{' '}
                           (Lead ~{proposed.supplier_replenishment_draft.supplier_lead_days} days)
                         </p>
-                        <p className="mt-1 text-slate-500 dark:text-slate-400">
+                        <p className="mt-1 text-neutral-500 dark:text-neutral-400">
                           {proposed.supplier_replenishment_draft.note}
                         </p>
                       </div>
@@ -835,21 +835,21 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
 
               {/* In-Stock Alternatives */}
               {alternatives.length > 0 && (
-                <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-xs transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900">
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <div className="rounded-xl border border-neutral-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.025)] transition-colors duration-200 dark:border-white/[0.08] dark:bg-[#0E0E10] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
+                  <h3 className="text-sm font-semibold tracking-tight text-neutral-950 dark:text-white">
                     In-Stock Alternative Products
                   </h3>
                   <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     {alternatives.map((alt) => (
                       <div
                         key={alt.id}
-                        className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-950/60"
+                        className="flex items-center justify-between rounded-lg border border-neutral-200/80 bg-neutral-50/70 px-3 py-2.5 text-xs dark:border-white/[0.08] dark:bg-[#151518]"
                       >
                         <div>
-                          <p className="font-semibold text-slate-900 dark:text-slate-100">
+                          <p className="font-semibold text-neutral-950 dark:text-white">
                             {alt.name}
                           </p>
-                          <p className="text-slate-500 dark:text-slate-400">
+                          <p className="text-neutral-500 dark:text-neutral-400">
                             {alt.sku} · {alt.colour} · Size {alt.size}
                           </p>
                           <p className="mt-0.5 text-[11px] text-blue-700 dark:text-blue-400">
@@ -857,7 +857,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="font-semibold text-slate-900 tabular-nums dark:text-slate-100">
+                          <p className="font-semibold text-neutral-950 tabular-nums dark:text-white">
                             {formatINR(alt.unit_price)}
                           </p>
                           <p className="text-[11px] font-medium text-emerald-700 tabular-nums dark:text-emerald-400">
@@ -875,30 +875,30 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {/* Delivery Estimate (clearly labelled estimate) */}
                   {delivery && (
-                    <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-xs transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900">
-                      <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-slate-800">
+                    <div className="rounded-xl border border-neutral-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.025)] transition-colors duration-200 dark:border-white/[0.08] dark:bg-[#0E0E10] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
+                      <div className="flex items-center justify-between border-b border-neutral-100 pb-2.5 dark:border-white/[0.08]">
                         <div className="flex items-center gap-2">
                           <CalendarClock className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          <h3 className="text-sm font-semibold tracking-tight text-neutral-950 dark:text-white">
                             Delivery Estimate
                           </h3>
                         </div>
-                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                        <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-700 dark:bg-[#151518] dark:text-neutral-300">
                           Estimate Only · Not Guaranteed
                         </span>
                       </div>
                       <div className="mt-3 space-y-2 text-xs">
                         <div className="flex justify-between">
-                          <span className="text-slate-500 dark:text-slate-400">
+                          <span className="text-neutral-500 dark:text-neutral-400">
                             Estimated Delivery
                           </span>
-                          <span className="font-semibold text-slate-900 tabular-nums dark:text-slate-100">
+                          <span className="font-semibold text-neutral-950 tabular-nums dark:text-white">
                             {delivery.estimated_delivery_date}
                           </span>
                         </div>
                         {delivery.requested_delivery_date && (
                           <div className="flex justify-between">
-                            <span className="text-slate-500 dark:text-slate-400">
+                            <span className="text-neutral-500 dark:text-neutral-400">
                               Customer Requested
                             </span>
                             <span
@@ -913,7 +913,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                             </span>
                           </div>
                         )}
-                        <p className="pt-1 leading-relaxed text-slate-600 dark:text-slate-300">
+                        <p className="pt-1 leading-relaxed text-neutral-600 dark:text-neutral-300">
                           {delivery.reason}
                         </p>
                       </div>
@@ -922,34 +922,34 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
 
                   {/* Quotation Preview */}
                   {quotation && (
-                    <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-xs transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900">
-                      <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 dark:border-slate-800">
+                    <div className="rounded-xl border border-neutral-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.025)] transition-colors duration-200 dark:border-white/[0.08] dark:bg-[#0E0E10] dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]">
+                      <div className="flex items-center justify-between border-b border-neutral-100 pb-2.5 dark:border-white/[0.08]">
                         <div className="flex items-center gap-2">
                           <FileSpreadsheet className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                          <h3 className="text-sm font-semibold tracking-tight text-neutral-950 dark:text-white">
                             Quotation Preview
                           </h3>
                         </div>
-                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-500/12 dark:text-amber-300">
                           {quotation.status.replace(/_/g, ' ')}
                         </span>
                       </div>
                       <div className="mt-3 space-y-1.5 text-xs">
-                        <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                        <div className="flex justify-between text-neutral-600 dark:text-neutral-400">
                           <span>Quotation #</span>
-                          <span className="font-medium text-slate-900 tabular-nums dark:text-slate-100">
+                          <span className="font-medium text-neutral-950 tabular-nums dark:text-white">
                             {quotation.quotation_number}
                           </span>
                         </div>
-                        <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                        <div className="flex justify-between text-neutral-600 dark:text-neutral-400">
                           <span className="tabular-nums">
                             {quotation.quantity} × {formatINR(quotation.unit_price)}
                           </span>
-                          <span className="tabular-nums text-slate-900 dark:text-slate-100">
+                          <span className="tabular-nums text-neutral-950 dark:text-neutral-100">
                             {formatINR(quotation.subtotal)}
                           </span>
                         </div>
-                        <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                        <div className="flex justify-between text-neutral-600 dark:text-neutral-400">
                           <span>
                             Bulk Discount{' '}
                             {quotation.bulk_discount_applied
@@ -960,13 +960,13 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                             -{formatINR(quotation.discount)}
                           </span>
                         </div>
-                        <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                        <div className="flex justify-between text-neutral-600 dark:text-neutral-400">
                           <span>GST ({Math.round((quotation.tax_rate || 0.05) * 100)}%)</span>
-                          <span className="tabular-nums text-slate-900 dark:text-slate-100">
+                          <span className="tabular-nums text-neutral-950 dark:text-neutral-100">
                             {formatINR(quotation.tax)}
                           </span>
                         </div>
-                        <div className="flex justify-between border-t border-slate-200 pt-2 text-sm font-semibold text-slate-900 dark:border-slate-800 dark:text-slate-100">
+                        <div className="flex justify-between border-t border-neutral-200/80 pt-2 text-sm font-semibold text-neutral-950 dark:border-white/[0.08] dark:text-white">
                           <span>Total Quote</span>
                           <span className="tabular-nums">{formatINR(quotation.total)}</span>
                         </div>
@@ -978,14 +978,14 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
 
               {/* Approval CTA Footer */}
               {result.approval_request && (
-                <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/70 px-5 py-4 sm:flex-row sm:items-center dark:border-blue-500/30 dark:bg-blue-500/15">
+                <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/70 px-5 py-4 sm:flex-row sm:items-center dark:border-blue-500/25 dark:bg-blue-500/12">
                   <div className="flex items-center gap-3">
                     <CheckCircle2 className="h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" />
                     <div className="text-xs">
-                      <p className="font-semibold text-slate-900 dark:text-slate-100">
+                      <p className="font-semibold text-neutral-950 dark:text-white">
                         Approval #{result.approval_request.id} queued (No stock deducted yet)
                       </p>
-                      <p className="text-slate-600 dark:text-slate-300">
+                      <p className="text-neutral-600 dark:text-neutral-300">
                         Review quantities, delivery date, or discount in the Approval Centre.
                       </p>
                     </div>
@@ -993,7 +993,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                   <button
                     type="button"
                     onClick={onGoToApprovals}
-                    className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-blue-700"
+                    className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-gradient-to-b from-blue-600 to-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-[0_1px_2px_rgba(37,99,235,0.3),inset_0_1px_0_rgba(255,255,255,0.18)] transition hover:from-blue-500 hover:to-indigo-500"
                   >
                     Go to Approval Centre
                     <ArrowRight className="h-3.5 w-3.5" />
