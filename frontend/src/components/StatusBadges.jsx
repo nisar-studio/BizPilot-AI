@@ -27,20 +27,24 @@ const RED_STATUSES = new Set([
 
 const VARIANT_CLASSES = {
   green: {
-    badge: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    dot: "bg-emerald-500",
+    badge:
+      "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30",
+    dot: "bg-emerald-500 dark:bg-emerald-400",
   },
   amber: {
-    badge: "bg-amber-50 text-amber-800 border-amber-200",
-    dot: "bg-amber-500",
+    badge:
+      "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30",
+    dot: "bg-amber-500 dark:bg-amber-400",
   },
   red: {
-    badge: "bg-red-50 text-red-700 border-red-200",
-    dot: "bg-red-500",
+    badge:
+      "bg-red-50 text-red-700 border-red-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30",
+    dot: "bg-red-500 dark:bg-rose-400",
   },
   neutral: {
-    badge: "bg-slate-100 text-slate-700 border-slate-200",
-    dot: "bg-slate-400",
+    badge:
+      "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+    dot: "bg-slate-400 dark:bg-slate-400",
   },
 };
 
@@ -74,14 +78,17 @@ export function AiModeBadge({ mode, warning }) {
   const isLive = normalized === "GROQ_LIVE";
   const isMock = normalized === "MOCK_DEMO";
 
-  let badgeClasses = "bg-slate-100 text-slate-700 border-slate-200";
+  let badgeClasses =
+    "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700";
   let label = normalized ? normalized.replace(/_/g, " ") : "AI Mode";
 
   if (isLive) {
-    badgeClasses = "bg-emerald-50 text-emerald-700 border-emerald-200";
+    badgeClasses =
+      "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30";
     label = "Groq Live (GPT-OSS 120B)";
   } else if (isMock) {
-    badgeClasses = "bg-amber-50 text-amber-800 border-amber-200";
+    badgeClasses =
+      "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30";
     label = "Demo Mode (Mock AI)";
   }
 
@@ -98,7 +105,7 @@ export function AiModeBadge({ mode, warning }) {
         {label}
       </span>
       {warning ? (
-        <span className="mt-1 text-xs text-amber-700">{warning}</span>
+        <span className="mt-1 text-xs text-amber-700 dark:text-amber-300">{warning}</span>
       ) : null}
     </div>
   );
@@ -106,30 +113,30 @@ export function AiModeBadge({ mode, warning }) {
 
 export function LoadingCard({ message = "Loading..." }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm">
-      <Loader2 className="h-7 w-7 animate-spin text-blue-600" />
-      <p className="mt-3 text-sm font-medium text-slate-600">{message}</p>
+    <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900">
+      <Loader2 className="h-7 w-7 animate-spin text-blue-600 dark:text-blue-400" />
+      <p className="mt-3 text-sm font-medium text-slate-600 dark:text-slate-300">{message}</p>
     </div>
   );
 }
 
 export function EmptyState({ title, description, actionLabel, onAction }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm">
-      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+    <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">
         <Inbox className="h-6 w-6" />
       </div>
       {title ? (
-        <h3 className="mt-4 text-base font-semibold text-slate-900">{title}</h3>
+        <h3 className="mt-4 text-base font-semibold text-slate-900 dark:text-slate-100">{title}</h3>
       ) : null}
       {description ? (
-        <p className="mt-1.5 max-w-md text-sm text-slate-600">{description}</p>
+        <p className="mt-1.5 max-w-md text-sm text-slate-600 dark:text-slate-400">{description}</p>
       ) : null}
       {actionLabel && typeof onAction === "function" ? (
         <button
           type="button"
           onClick={onAction}
-          className="mt-5 inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          className="mt-5 inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-slate-900"
         >
           {actionLabel}
         </button>
