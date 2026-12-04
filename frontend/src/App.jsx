@@ -1,122 +1,280 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useCallback, useEffect, useState } from 'react';
+import Sidebar from './components/Sidebar';
+import Approvals from './pages/Approvals';
+import Copilot from './pages/Copilot';
+import Dashboard from './pages/Dashboard';
+import Inventory from './pages/Inventory';
+import Orders from './pages/Orders';
+import Quotations from './pages/Quotations';
+import {
+  approveRequest,
+  createProduct,
+  customerConfirmOrder,
+  dispatchOrder,
+  downloadQuotationPdf,
+  getApprovals,
+  getDashboardSummary,
+  getHealth,
+  getOrders,
+  getProducts,
+  getQuotations,
+  rejectRequest,
+  sendQuotationDemo,
+  submitAgentIntake,
+  updateProduct,
+} from './services/api';
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [loading, setLoading] = useState(true);
+  const [errorBanner, setErrorBanner] = useState(null);
+
+  const [health, setHealth] = useState({
+    business_name: 'Kaveri Vastra Retail',
+    ai_mode: 'MOCK_DEMO',
+  });
+  const [dashboardSummary, setDashboardSummary] = useState(null);
+  const [products, setProducts] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [approvals, setApprovals] = useState([]);
+  const [quotations, setQuotations] = useState([]);
+
+  useEffect(() => {
+    document.title = 'BizPilot AI — Kaveri Vastra Retail';
+  }, []);
+
+  const loadDashboardData = useCallback(async () => {
+    const [
+      healthRes,
+      summaryRes,
+      productsRes,
+      ordersRes,
+      approvalsRes,
+      quotationsRes,
+    ] = await Promise.all([
+      getHealth(),
+      getDashboardSummary(),
+      getProducts(),
+      getOrders(),
+      getApprovals(),
+      getQuotations(),
+    ]);
+    setHealth(healthRes);
+    setDashboardSummary(summaryRes);
+    setProducts(productsRes);
+    setOrders(ordersRes);
+    setApprovals(approvalsRes);
+    setQuotations(quotationsRes);
+  }, []);
+
+  const refreshAll = useCallback(async () => {
+    setLoading(true);
+    setErrorBanner(null);
+    try {
+      await loadDashboardData();
+    } catch (err) {
+      setErrorBanner(
+        err?.response?.data?.detail ||
+          err?.message ||
+          'Unable to reach BizPilot AI backend at http://127.0.0.1:8000/api.'
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [loadDashboardData]);
+
+  useEffect(() => {
+    let active = true;
+    async function init() {
+      try {
+        const [
+          healthRes,
+          summaryRes,
+          productsRes,
+          ordersRes,
+          approvalsRes,
+          quotationsRes,
+        ] = await Promise.all([
+          getHealth(),
+          getDashboardSummary(),
+          getProducts(),
+          getOrders(),
+          getApprovals(),
+          getQuotations(),
+        ]);
+        if (!active) return;
+        setHealth(healthRes);
+        setDashboardSummary(summaryRes);
+        setProducts(productsRes);
+        setOrders(ordersRes);
+        setApprovals(approvalsRes);
+        setQuotations(quotationsRes);
+      } catch (err) {
+        if (active) {
+          setErrorBanner(
+            err?.response?.data?.detail ||
+              err?.message ||
+              'Unable to reach BizPilot AI backend at http://127.0.0.1:8000/api.'
+          );
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+    init();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSelectTab = (tab) => {
+    setActiveTab(String(tab || 'dashboard').toLowerCase());
+  };
+
+  const handleAddProduct = async (productData) => {
+    const created = await createProduct(productData);
+    await refreshAll();
+    return created;
+  };
+
+  const handleUpdateProduct = async (productId, productData) => {
+    const updated = await updateProduct(productId, productData);
+    await refreshAll();
+    return updated;
+  };
+
+  const handleAgentIntake = async (intakePayload) => {
+    const res = await submitAgentIntake(intakePayload);
+    await refreshAll();
+    return res;
+  };
+
+  const handleApprove = async (approvalId, decisionPayload = {}) => {
+    const res = await approveRequest(approvalId, decisionPayload);
+    await refreshAll();
+    return res;
+  };
+
+  const handleReject = async (approvalId, decisionPayload = {}) => {
+    const res = await rejectRequest(approvalId, decisionPayload);
+    await refreshAll();
+    return res;
+  };
+
+  const handleSendDemo = async (quotationId) => {
+    const res = await sendQuotationDemo(quotationId);
+    await refreshAll();
+    return res;
+  };
+
+  const handleDownloadPdf = async (quotationId, quotationNumber) => {
+    return downloadQuotationPdf(quotationId, quotationNumber);
+  };
+
+  const handleCustomerConfirm = async (orderId) => {
+    const res = await customerConfirmOrder(orderId);
+    await refreshAll();
+    return res;
+  };
+
+  const handleDispatch = async (orderId) => {
+    const res = await dispatchOrder(orderId);
+    await refreshAll();
+    return res;
+  };
+
+  const pendingApprovalsCount = approvals.filter((a) => a.status === 'PENDING').length;
+
+  const renderPage = () => {
+    switch (activeTab) {
+      case 'copilot':
+        return (
+          <Copilot
+            onSubmitIntake={handleAgentIntake}
+            onGoToApprovals={() => setActiveTab('approvals')}
+            aiMode={health.ai_mode}
+          />
+        );
+      case 'inventory':
+        return (
+          <Inventory
+            products={products}
+            loading={loading}
+            onAddProduct={handleAddProduct}
+            onUpdateProduct={handleUpdateProduct}
+          />
+        );
+      case 'orders':
+        return (
+          <Orders
+            orders={orders}
+            loading={loading}
+            onCustomerConfirm={handleCustomerConfirm}
+            onDispatch={handleDispatch}
+          />
+        );
+      case 'approvals':
+        return (
+          <Approvals
+            approvals={approvals}
+            products={products}
+            loading={loading}
+            onApprove={handleApprove}
+            onReject={handleReject}
+          />
+        );
+      case 'quotations':
+        return (
+          <Quotations
+            quotations={quotations}
+            loading={loading}
+            onSendDemo={handleSendDemo}
+            onDownloadPdf={handleDownloadPdf}
+          />
+        );
+      case 'dashboard':
+      default:
+        return (
+          <Dashboard
+            summary={dashboardSummary}
+            loading={loading}
+            onNavigate={handleSelectTab}
+            onRefresh={refreshAll}
+          />
+        );
+    }
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="flex min-h-screen bg-slate-50 text-slate-900">
+      <Sidebar
+        activeTab={activeTab}
+        onSelectTab={handleSelectTab}
+        pendingApprovalsCount={pendingApprovalsCount}
+        aiMode={health.ai_mode}
+        businessName={health.business_name || 'Kaveri Vastra Retail'}
+      />
 
-      <div className="ticks"></div>
+      <main className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
+        <div className="mx-auto max-w-7xl space-y-5">
+          {errorBanner && (
+            <div className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+              <span>{errorBanner}</span>
+              <button
+                type="button"
+                onClick={refreshAll}
+                className="rounded-md bg-rose-600 px-3 py-1 text-xs font-medium text-white hover:bg-rose-700"
+              >
+                Retry
+              </button>
+            </div>
+          )}
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+          {renderPage()}
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      </main>
+    </div>
+  );
 }
-
-export default App
