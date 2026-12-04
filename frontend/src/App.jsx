@@ -242,6 +242,9 @@ export default function App() {
             loading={loading}
             onNavigate={handleSelectTab}
             onRefresh={refreshAll}
+            orders={orders}
+            products={products}
+            aiMode={health.ai_mode}
           />
         );
     }
