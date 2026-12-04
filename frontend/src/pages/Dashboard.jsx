@@ -247,14 +247,18 @@ export default function Dashboard({
                     : 'border-amber-200 bg-amber-50 text-amber-800'
                 }`}
               >
-                {isGroqLive ? (
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-                  </span>
-                ) : (
-                  <span className="h-2 w-2 rounded-full bg-amber-500" />
-                )}
+                <span className="relative flex h-2 w-2">
+                  <span
+                    className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${
+                      isGroqLive ? 'bg-emerald-400' : 'bg-amber-400'
+                    }`}
+                  />
+                  <span
+                    className={`relative inline-flex h-2 w-2 rounded-full ${
+                      isGroqLive ? 'bg-emerald-500' : 'bg-amber-500'
+                    }`}
+                  />
+                </span>
                 {isGroqLive ? 'Groq Live · GPT-OSS 120B' : 'Demo Mode · Mock AI'}
               </span>
             </div>
@@ -289,14 +293,15 @@ export default function Dashboard({
 
       {/* 2. Upgraded KPI Metric Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {kpis.map((kpi) => {
+        {kpis.map((kpi, idx) => {
           const Icon = kpi.icon;
           return (
             <button
               key={kpi.label}
               type="button"
               onClick={kpi.onClick}
-              className="group rounded-xl border border-slate-200/80 bg-white p-5 text-left shadow-xs transition-all duration-150 hover:-translate-y-0.5 hover:border-slate-300/90 hover:shadow-md"
+              style={{ animationDelay: `${idx * 60}ms` }}
+              className="animate-fade-up group rounded-xl border border-slate-200/80 bg-white p-5 text-left shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -342,7 +347,7 @@ export default function Dashboard({
               <button
                 type="button"
                 onClick={() => onNavigate?.(stage.targetTab)}
-                className="group flex flex-1 flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/50 p-3.5 text-left transition-all hover:border-slate-300 hover:bg-white hover:shadow-xs"
+                className="group flex flex-1 flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/50 p-3.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:bg-white hover:shadow-md"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span
@@ -369,15 +374,15 @@ export default function Dashboard({
 
                 <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80">
                   <div
-                    className={`h-full rounded-full transition-all duration-300 ${stage.barClass}`}
+                    className={`h-full rounded-full transition-all duration-700 ease-out ${stage.barClass}`}
                     style={{ width: `${stage.percent}%` }}
                   />
                 </div>
               </button>
 
               {idx < pipeline.steps.length - 1 && (
-                <div className="hidden items-center justify-center text-slate-300 md:flex">
-                  <ChevronRight className="h-4 w-4" />
+                <div className="hidden items-center justify-center text-slate-400 md:flex">
+                  <ChevronRight className="h-4 w-4 animate-flow-arrow" />
                 </div>
               )}
             </Fragment>
@@ -549,7 +554,7 @@ export default function Dashboard({
                       >
                         {availPct > 0 && (
                           <div
-                            className={`h-full transition-all duration-300 ${
+                            className={`h-full transition-all duration-700 ease-out ${
                               isLowStock ? 'bg-blue-600' : 'bg-emerald-500'
                             }`}
                             style={{ width: `${availPct}%` }}
@@ -557,7 +562,7 @@ export default function Dashboard({
                         )}
                         {reservedPct > 0 && (
                           <div
-                            className="h-full bg-amber-400 transition-all duration-300"
+                            className="h-full bg-amber-400 transition-all duration-700 ease-out"
                             style={{ width: `${reservedPct}%` }}
                           />
                         )}
