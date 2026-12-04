@@ -277,6 +277,10 @@ export default function Orders({
                     const orderKey = order.id ?? order.order_number;
                     const isExpanded = expandedOrderIds.has(orderKey);
                     const isBusy = actionLoadingId === order.id;
+                    const canCustomerConfirm =
+                      order.status === "QUOTATION_SENT" ||
+                      (order.status === "APPROVED" &&
+                        order.quotation_status === "SENT");
                     const items = Array.isArray(order?.items) ? order.items : [];
                     const statusInfo = STATUS_META[order?.status] || {
                       label: order?.status || "Unknown",
@@ -345,7 +349,7 @@ export default function Orders({
                           </td>
 
                           <td className="whitespace-nowrap px-4 py-3.5 text-right">
-                            {order.status === "QUOTATION_SENT" && (
+                            {canCustomerConfirm && (
                               <button
                                 type="button"
                                 disabled={isBusy}
@@ -377,7 +381,7 @@ export default function Orders({
                               </button>
                             )}
 
-                            {order.status !== "QUOTATION_SENT" &&
+                            {!canCustomerConfirm &&
                               order.status !== "CONFIRMED" && (
                                 <button
                                   type="button"

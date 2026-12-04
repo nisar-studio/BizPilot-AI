@@ -102,6 +102,7 @@ def _serialize_order(order: Order) -> dict:
         "source_message": order.source_message,
         "created_at": order.created_at.isoformat() if order.created_at else None,
         "items": items,
+        "total_quantity": sum(i["quantity"] for i in items),
         "total_amount": total_amount,
         "quotation_id": latest_qtn.id if latest_qtn else None,
         "quotation_number": latest_qtn.quotation_number if latest_qtn else None,
