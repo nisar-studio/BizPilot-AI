@@ -65,7 +65,18 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
   const [isListening, setIsListening] = useState(false);
   const [voiceError, setVoiceError] = useState(null);
   const recognitionRef = useRef(null);
+  const submittingRef = useRef(false);
+  const customerNameRef = useRef(customerName);
+  const customerPhoneRef = useRef(customerPhone);
   const speechSupported = Boolean(getSpeechRecognitionConstructor());
+
+  useEffect(() => {
+    customerNameRef.current = customerName;
+  }, [customerName]);
+
+  useEffect(() => {
+    customerPhoneRef.current = customerPhone;
+  }, [customerPhone]);
 
   useEffect(() => {
     return () => {
@@ -90,10 +101,51 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
     setVoiceError(null);
   };
 
+  const submitIntake = async (customerVal, messageVal) => {
+    const cleanMessage = String(messageVal || '').trim();
+    if (!cleanMessage) {
+      setError('Please enter a customer order message.');
+      return;
+    }
+    if (submittingRef.current) {
+      return;
+    }
+
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {
+        // Ignore stop errors before submission
+      }
+    }
+    setIsListening(false);
+
+    submittingRef.current = true;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const response = await onSubmitIntake({
+        customer_name: String(customerVal || '').trim() || null,
+        customer_phone: customerPhoneRef.current.trim() || null,
+        message: cleanMessage,
+      });
+      setResult(response);
+    } catch (err) {
+      setError(
+        err?.response?.data?.detail ||
+          err?.message ||
+          'Failed to process customer message. Ensure the backend server is running.'
+      );
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
+    }
+  };
+
   const handleToggleVoice = () => {
     setVoiceError(null);
     const SpeechRecognitionCtor = getSpeechRecognitionConstructor();
-    if (!SpeechRecognitionCtor) return;
+    if (!SpeechRecognitionCtor || submittingRef.current) return;
 
     if (isListening && recognitionRef.current) {
       try {
@@ -112,17 +164,25 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
       recognition.continuous = false;
 
       recognition.onresult = (event) => {
-        const transcript = Array.from(event.results || [])
+        const finalTranscript = Array.from(event.results || [])
           .map((res) => res?.[0]?.transcript || '')
           .join(' ')
           .trim();
 
-        if (transcript) {
-          setMessage((prev) => {
-            const trimmedPrev = prev.trim();
-            return trimmedPrev ? `${trimmedPrev} ${transcript}` : transcript;
-          });
-          setError(null);
+        if (!finalTranscript) return;
+
+        setMessage(finalTranscript);
+        setError(null);
+
+        const existingName = String(customerNameRef.current || '').trim();
+        const resolvedCustomerName = existingName || 'Ramesh Shetty';
+        if (!existingName) {
+          setCustomerName(resolvedCustomerName);
+          customerNameRef.current = resolvedCustomerName;
+        }
+
+        if (!submittingRef.current) {
+          submitIntake(resolvedCustomerName, finalTranscript);
         }
       };
 
@@ -151,36 +211,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!message.trim()) {
-      setError('Please enter a customer order message.');
-      return;
-    }
-    if (isListening && recognitionRef.current) {
-      try {
-        recognitionRef.current.stop();
-      } catch {
-        // Ignore stop errors before submission
-      }
-      setIsListening(false);
-    }
-    setSubmitting(true);
-    setError(null);
-    try {
-      const response = await onSubmitIntake({
-        customer_name: customerName.trim() || null,
-        customer_phone: customerPhone.trim() || null,
-        message: message.trim(),
-      });
-      setResult(response);
-    } catch (err) {
-      setError(
-        err?.response?.data?.detail ||
-          err?.message ||
-          'Failed to process customer message. Ensure the backend server is running.'
-      );
-    } finally {
-      setSubmitting(false);
-    }
+    await submitIntake(customerName, message);
   };
 
   const extracted = result?.extracted_order;
@@ -392,16 +423,15 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                   <button
                     type="button"
                     onClick={handleToggleVoice}
-                    disabled={!speechSupported}
+                    disabled={!speechSupported || (submitting && !isListening)}
+                    aria-label="Speak order to run AI Copilot hands-free"
                     title={
                       speechSupported
-                        ? isListening
-                          ? 'Stop voice input'
-                          : 'Speak customer order (en-IN)'
+                        ? 'Speak order to run AI Copilot hands-free'
                         : 'Voice input is not supported in this browser'
                     }
                     className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
-                      !speechSupported
+                      !speechSupported || (submitting && !isListening)
                         ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
                         : isListening
                         ? 'border-rose-200 bg-rose-50 text-rose-700'
@@ -415,7 +445,7 @@ export default function Copilot({ onSubmitIntake, onGoToApprovals, aiMode: initi
                           <span className="relative inline-flex h-2 w-2 rounded-full bg-rose-500" />
                         </span>
                         <MicOff className="h-3 w-3" />
-                        Listening...
+                        Listening... speak order
                       </>
                     ) : (
                       <>
