@@ -6,12 +6,15 @@
 
 **Messy multilingual chats, phone calls, and voice orders → stock-verified GST quotations and atomic fulfillment — with zero AI overselling and zero LLM math.**
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-BizPilot_AI-2563EB?style=for-the-badge&logo=vercel&logoColor=white)](https://biz-pilot-ai-git-main-mohammed-nisaruddin.vercel.app/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React + Vite](https://img.shields.io/badge/React_%2B_Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Groq](https://img.shields.io/badge/Groq-gpt--oss--120b-F55036?style=for-the-badge)](https://groq.com/)
 [![Pytest](https://img.shields.io/badge/Pytest-14%2F14_Passing-22C55E?style=for-the-badge&logo=pytest&logoColor=white)](#verification)
 [![Oxlint](https://img.shields.io/badge/Oxlint-0_Warnings_·_0_Errors-10B981?style=for-the-badge)](#verification)
+
+**Live Demo:** [BizPilot AI — Kaveri Vastra Retail](https://biz-pilot-ai-git-main-mohammed-nisaruddin.vercel.app/)
 
 </div>
 
